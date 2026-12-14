@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "updatedAt": "2026-06-18T08:00:00Z",
+    "generatedAt": "2026-06-18T08:00:05Z",
+    "sourceName": "Fictional Harbor City Transit"
+  },
+  "bus": {
+    "routes": [
+      {
+        "id": "bus-route-h1",
+        "code": "H1",
+        "names": {
+          "zh-Hant": "海港一線",
+          "en": "Harbor Line 1"
+        },
+        "color": "#1F6F8B"
+      },
+      {
+        "id": "bus-route-h2",
+        "code": "H2",
+        "names": {
+          "zh-Hant": "海港二線",
+          "en": "Harbor Line 2"
+        },
+        "color": "#D97706"
+      }
+    ],
+    "stops": [
+      {
+        "id": "bus-stop-central",
+        "code": "H001",
+        "names": {
+          "zh-Hant": "模擬中央站",
+          "en": "Demo Central"
+        },
+        "position": {
+          "latitude": 22.1612,
+          "longitude": 113.5521
+        },
+        "routeIds": ["bus-route-h1", "bus-route-h2"]
+      },
+      {
+        "id": "bus-stop-clocktower",
+        "code": "H002",
+        "names": {
+          "zh-Hant": "模擬鐘樓站",
+          "en": "Demo Clock Tower"
+        },
+        "position": {
+          "latitude": 22.1598,
+          "longitude": 113.5537
+        },
+        "routeIds": ["bus-route-h1"]
+      }
+    ]
+  },
+  "lrt": {
+    "lines": [
+      {
+        "id": "lrt-line-harbor",
+        "code": "L1",
+        "names": {
+          "zh-Hant": "海港輕軌線",
+          "en": "Harbor Light Rail"
+        },
+        "color": "#2A9D8F"
+      }
+    ],
+    "stations": [
+      {
+        "id": "lrt-station-central",
+        "code": "L101",
+        "names": {
+          "zh-Hant": "模擬中央輕軌站",
+          "en": "Demo Central LRT"
+        },
+        "position": {
+          "latitude": 22.1604,
+          "longitude": 113.5531
+        },
+        "lineIds": ["lrt-line-harbor"]
+      }
+    ]
+  }
+}
