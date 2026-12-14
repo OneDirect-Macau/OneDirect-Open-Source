@@ -1,9 +1,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { pathToFileURL } from "node:url";
 
-const root = process.cwd();
-const scannerPath = path.join(root, "scripts", "sanitize-check.mjs");
 const ignoredDirectories = new Set([".git", ".test-dist", "node_modules", "dist"]);
 const ignoredFiles = new Set(["package-lock.json", "pnpm-lock.yaml", "yarn.lock"]);
 const allowedExtensions = new Set([
@@ -25,6 +24,9 @@ const allowedExtensions = new Set([
 const approvedCommunityUrls = [
   "https://whatsapp.com/channel/0029VbE05XjDp2QCXyMP3Y04",
   "https://t.me/+HCNCdc0Kfzg2ZDc1",
+];
+const approvedStandardIdentifiers = [
+  "https://json-schema.org/draft/2020-12/schema",
 ];
 
 const checks = [
@@ -58,6 +60,36 @@ const checks = [
   },
 ];
 
+export function stripAllowedIdentifiers(content) {
+  return content.replace(
+    /http:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink)/gu,
+    "",
+  ).replaceAll(
+    approvedCommunityUrls[0],
+    "",
+  ).replaceAll(
+    approvedCommunityUrls[1],
+    "",
+  ).replaceAll(
+    approvedStandardIdentifiers[0],
+    "",
+  );
+}
+
+export function findSanitizationFindings(relative, content) {
+  const scannedContent = stripAllowedIdentifiers(content);
+  const findings = [];
+
+  for (const check of checks) {
+    check.pattern.lastIndex = 0;
+    if (check.pattern.test(scannedContent)) {
+      findings.push(`${relative}: ${check.type}`);
+    }
+  }
+
+  return findings;
+}
+
 async function collectFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
@@ -78,36 +110,31 @@ async function collectFiles(directory) {
   return files;
 }
 
-const files = await collectFiles(root);
-const findings = [];
+async function main() {
+  const root = process.cwd();
+  const scannerPath = path.join(root, "scripts", "sanitize-check.mjs");
+  const files = await collectFiles(root);
+  const findings = [];
 
-for (const file of files) {
-  if (file === scannerPath) continue;
-  const relative = path.relative(root, file);
-  const content = await readFile(file, "utf8");
-  const scannedContent = content.replace(
-    /http:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink)/gu,
-    "",
-  ).replaceAll(
-    approvedCommunityUrls[0],
-    "",
-  ).replaceAll(
-    approvedCommunityUrls[1],
-    "",
-  );
+  for (const file of files) {
+    if (file === scannerPath) continue;
+    const relative = path.relative(root, file);
+    const content = await readFile(file, "utf8");
+    findings.push(...findSanitizationFindings(relative, content));
+  }
 
-  for (const check of checks) {
-    check.pattern.lastIndex = 0;
-    if (check.pattern.test(scannedContent)) {
-      findings.push(`${relative}: ${check.type}`);
-    }
+  if (findings.length > 0) {
+    console.error("Sanitization check failed:");
+    for (const finding of findings) console.error(`- ${finding}`);
+    process.exitCode = 1;
+  } else {
+    console.log(`Sanitization check passed for ${files.length} files.`);
   }
 }
 
-if (findings.length > 0) {
-  console.error("Sanitization check failed:");
-  for (const finding of findings) console.error(`- ${finding}`);
-  process.exitCode = 1;
-} else {
-  console.log(`Sanitization check passed for ${files.length} files.`);
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
+  await main();
 }

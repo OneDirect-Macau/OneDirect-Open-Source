@@ -16,7 +16,7 @@
   "scripts": {
     "build": "node scripts/verify.mjs --build-only",
     "test": "node scripts/verify.mjs --test-only",
-    "sanitize": "node scripts/sanitize-check.mjs",
+    "sanitize": "node scripts/sanitize-check.test.mjs && node scripts/sanitize-check.mjs",
     "predev": "node scripts/verify.mjs --build-only",
     "dev": "npm run dev -w @onedirect/demo-hub",
     "verify": "node scripts/verify.mjs"

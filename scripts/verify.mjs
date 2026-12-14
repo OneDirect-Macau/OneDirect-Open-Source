@@ -5,7 +5,16 @@ const buildOnly = process.argv.includes("--build-only");
 const testOnly = process.argv.includes("--test-only");
 
 const commands = [
-  ...(testOnly ? [] : [{ label: "sanitize", command: "node", args: ["scripts/sanitize-check.mjs"] }]),
+  ...(testOnly
+    ? []
+    : [
+        {
+          label: "sanitize rules",
+          command: "node",
+          args: ["scripts/sanitize-check.test.mjs"],
+        },
+        { label: "sanitize", command: "node", args: ["scripts/sanitize-check.mjs"] },
+      ]),
   {
     label: "build provider layer",
     command: "npm",
