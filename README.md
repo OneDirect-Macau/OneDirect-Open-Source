@@ -1,20 +1,14 @@
-# 🚍 OneDirect Open Source
+<p align="right"><a href="./README.md"><strong>繁體中文</strong></a> · <a href="./README.en.md">English (UK)</a></p>
 
 <p align="center">
-  <img src="./assets/readme/root-hero.svg" alt="OneDirect four core transit engines" width="100%" />
+  <img src="./assets/readme/open-source-banner.png" alt="OneDirect Open Source four core transit engines banner" width="100%" />
 </p>
 
 <p align="right">
-  <strong>繁體中文</strong> · <a href="./README.en.md">English</a>
+  <strong>繁體中文</strong>
 </p>
 
-<p>
-  <kbd>TypeScript</kbd>
-  <kbd>Provider First</kbd>
-  <kbd>Mock Data</kbd>
-  <kbd>Function First</kbd>
-  <kbd>Apache-2.0</kbd>
-</p>
+<p><kbd>TypeScript</kbd> <kbd>Provider First</kbd> <kbd>Mock Data</kbd> <kbd>Function First</kbd> <kbd>Apache-2.0</kbd></p>
 
 > **四個核心 transit engines 各自獨立，其餘輔助功能集中到 `other-modules`。**
 >
@@ -644,5 +638,5 @@ Copyright 2026 OneDirect contributors.
 ---
 
 <p align="center">
-  <a href="#onedirect-open-source">Back to top</a>
+  <a href="#">Back to top</a>
 </p>
