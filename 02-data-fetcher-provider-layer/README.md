@@ -1,88 +1,94 @@
 # 🔌 Data Fetcher & Provider Layer
 
 <p align="center">
-  <img src="../assets/readme/provider-banner.svg" alt="Data Fetcher and Provider Layer banner" width="100%" />
+  <img src="../assets/readme/provider-banner.png" alt="資料擷取與供應商層橫幅" width="100%" />
 </p>
 
 <p align="right">
-  <strong>繁體中文</strong> · <a href="./README.en.md">English</a> ·
+  <strong>繁體中文</strong> · <a href="./README.en.md">English (UK)</a> ·
   <a href="../README.md">專案首頁</a>
 </p>
 
 <p>
   <kbd>DataProvider</kbd>
-  <kbd>Mock Data</kbd>
-  <kbd>TTL Cache</kbd>
-  <kbd>Retry</kbd>
-  <kbd>Fallback</kbd>
+  <kbd>模擬資料</kbd>
+  <kbd>TTL 快取</kbd>
+  <kbd>重試</kbd>
+  <kbd>備援</kbd>
   <kbd>Apache-2.0</kbd>
 </p>
 
 ## 🧭 目錄
 
-- [為何需要 Provider](#為什麼要有-provider-layer)
-- [DataProvider Contract](#dataprovider-contract)
-- [Mock 與 Provider Stack](#mockedataprovider)
-- [Cache 與 Retry](#cache)
-- [Fallback](#fallback)
-- [Quick Start](#quick-start)
-- [Custom DataProvider](#custom-dataprovider)
-- [Integration Patterns](#integration-patterns)
-- [Troubleshooting](#troubleshooting)
-- [FAQ](#faq)
-- [Roadmap](#roadmap)
-- [License](#license)
+- [為何需要供應商層](#為什麼要有供應商層)
+- [DataProvider 契約](#dataprovider-contract)
+- [模擬與供應商堆疊](#mockedataprovider)
+- [快取與重試](#cache)
+- [備援](#fallback)
+- [快速開始](#quick-start)
+- [自訂 DataProvider](#custom-dataprovider)
+- [整合模式](#integration-patterns)
+- [疑難排解](#troubleshooting)
+- [常見問題](#faq)
+- [發展藍圖](#roadmap)
+- [授權條款](#license)
 
-> **所有核心 modules 共用的資料邊界：統一 contracts、mock data、cache、retry、fallback 與 fault tolerance。**
+> **所有核心模組共用的資料邊界：統一契約、模擬資料、快取、重試、備援與容錯。**
 
-## 🧩 為什麼要有 Provider Layer？
+<a id="為什麼要有供應商層"></a>
 
-如果 ETA、Search 與 Navigation 各自處理 HTTP、cache、auth 與 vendor payload，它們會變得難以測試、替換及獨立開源。Provider layer 把資料來源隔離在單一介面後面。
+## 🧩 為什麼要有供應商層？
 
-| Without Provider Layer | With Provider Layer |
+如果 ETA、搜尋與導航各自處理 HTTP、快取、身分驗證與廠商資料，它們會變得難以測試、替換及獨立開源。供應商層把資料來源隔離在單一介面後面。
+
+| 沒有供應商層 | 有供應商層 |
 | --- | --- |
-| 每個 module 各自呼叫 API | 一個 `DataProvider` contract |
-| Tests 依賴 network | 預設 `MockDataProvider` |
-| Token／endpoint 容易分散 | Secrets 留在 host application |
-| Retry 邏輯重複 | `withRetry` 可重用 |
-| Cache 行為不一致 | `TtlCache` + `CachedDataProvider` |
-| Primary source 故障即中斷 | `FallbackDataProvider` |
+| 每個模組各自呼叫 API | 一個 `DataProvider` 契約 |
+| 測試依賴網絡 | 預設使用 `MockDataProvider` |
+| 權杖／端點容易分散 | 秘密留在宿主應用程式 |
+| 重試邏輯重複 | `withRetry` 可重用 |
+| 快取行為不一致 | `TtlCache` + `CachedDataProvider` |
+| 主要來源故障即中斷 | `FallbackDataProvider` |
 
 ## ✨ 功能
 
 <p align="center">
-  <img src="../assets/readme/provider-flow.svg" alt="Provider fallback, cache and consumer pipeline" width="100%" />
+  <img src="../assets/readme/provider-flow.svg" alt="供應商備援、快取與取用端流程" width="100%" />
 </p>
 
 | 功能 | 實作 |
 | --- | --- |
-| Shared contracts | Transit、ETA、LRT、WalkingPath、RouteGeometry |
-| Mock data | 虛構 routes、stops、live snapshot、schedule |
-| Cache | Generic `TtlCache` 與 `CachedDataProvider` |
-| Retry | Exponential delay 的 `withRetry` |
-| Fault tolerance | Primary → fallback provider |
-| Defensive output | Mock／cache 回傳 `structuredClone` |
+| 共用契約 | `Transit`、`ETA`、`LRT`、`WalkingPath`、`RouteGeometry` |
+| 模擬資料 | 虛構路線、站點、即時快照、班次表 |
+| 快取 | 泛型 `TtlCache` 與 `CachedDataProvider` |
+| 重試 | 指數延遲的 `withRetry` |
+| 容錯 | 主要 → 備援供應商 |
+| 防禦性輸出 | 模擬／快取回傳 `structuredClone` |
 
-## 📊 At a Glance
+## 📊 概覽
 
-| Metric | Value |
+| 指標 | 數值 |
 | --- | ---: |
-| Provider methods | 10 |
-| Mock JSON files | 8 |
-| Unit tests in package | 8 |
-| Network calls by default | 0 |
-| Dependencies | 0 runtime packages |
+| 供應商方法 | 10 |
+| 模擬 JSON 檔案 | 8 |
+| 套件內單元測試 | 8 |
+| 預設網絡呼叫 | 0 |
+| 相依套件 | 0 個執行期套件 |
 
-## 🚀 Quick Start
+<a id="quick-start"></a>
+
+## 🚀 快速開始
 
 ```powershell
 npm run build -w @onedirect/data-fetcher-provider-layer
 npm run test -w @onedirect/data-fetcher-provider-layer
 ```
 
-## 📦 DataProvider Contract
+<a id="dataprovider-contract"></a>
 
-| Method | Return |
+## 📦 DataProvider 契約
+
+| 方法 | 回傳 |
 | --- | --- |
 | `getRoutes()` | `TransitRoute[]` |
 | `getRoute(routeId)` | `TransitRoute \| null` |
@@ -95,7 +101,9 @@ npm run test -w @onedirect/data-fetcher-provider-layer
 | `getWalkingPath(from, to)` | `WalkingPath \| null` |
 | `reload()` | `void` |
 
-所有 consumer 只應依賴這個 interface，而不是 `fetch()`、database SDK 或 vendor response type。
+所有取用端只應依賴這個介面，而不是 `fetch()`、資料庫 SDK 或廠商回應型別。
+
+<a id="mockedataprovider"></a>
 
 ## 🧪 MockDataProvider
 
@@ -106,14 +114,14 @@ const provider = new MockDataProvider(150);
 const routes = await provider.getRoutes();
 ```
 
-Constructor 接受 optional `latencyMs`：
+建構子接受可選的 `latencyMs`：
 
 - `0`：直接回傳。
-- `> 0`：模擬 loading state。
+- `> 0`：模擬載入狀態。
 
-回傳會先 `structuredClone`，consumer mutation 不會污染 mock source。
+回傳會先經過 `structuredClone`，取用端的可變更操作不會污染模擬來源。
 
-## 🧱 完整 Provider Stack
+## 🧱 完整供應商堆疊
 
 ```ts
 import {
@@ -137,7 +145,9 @@ const [routes, stops, geometry] = await Promise.all([
 ]);
 ```
 
-## 🗃️ Cache
+<a id="cache"></a>
+
+## 🗃️ 快取
 
 ```ts
 import { TtlCache } from "@onedirect/data-fetcher-provider-layer";
@@ -153,13 +163,13 @@ const cache = new TtlCache<string, number>(
 `TtlCache` 支援：
 
 - `ttlMs` 驗證。
-- max entries with FIFO eviction。
-- injectable clock，方便 deterministic test。
+- 最大項目數與 FIFO 淘汰。
+- 可注入時鐘，方便具確定性測試。
 - `get(key, { allowStale })`。
 
-`CachedDataProvider` 會 cache route、stops、LRT、geometry、live data、schedule 與 walking path；`reload()` 會先清 cache。
+`CachedDataProvider` 會快取路線、站點、LRT、幾何、即時資料、班次表與步行路徑；`reload()` 會先清空快取。
 
-## 🔁 Retry
+## 🔁 重試
 
 ```ts
 import { withRetry } from "@onedirect/data-fetcher-provider-layer";
@@ -174,26 +184,30 @@ const data = await withRetry(
 );
 ```
 
-測試可注入 sleeper，避免真正等待。
+測試可注入睡眠函式，避免真正等待。
 
-## 🛡️ Fallback
+<a id="fallback"></a>
 
-`FallbackDataProvider(primary, fallback)` 會在每個 method 獨立 fallback。`activeSources()` 會記錄哪一個 provider／method 實際成功，方便 host 觀察。
+## 🛡️ 備援
 
-## 🧪 Mock Fixtures
+`FallbackDataProvider(primary, fallback)` 會在每個方法獨立備援。`activeSources()` 會記錄哪一個供應商／方法實際成功，方便宿主觀察。
 
-| File | 用途 |
+## 🧪 模擬測試資料
+
+| 檔案 | 用途 |
 | --- | --- |
-| `routes.json` | Bus route 及 direction |
-| `stops.json` | Bus stops |
-| `lrt-lines.json` | LRT geometry、station order |
-| `lrt-stations.json` | LRT stops |
-| `live-route.json` | Vehicle observations |
-| `lrt-schedule-profiles.json` | Headway windows |
-| `route-geometries.json` | Bus route line strings |
-| `walking-path.json` | Fictional walking geometry |
+| `routes.json` | 巴士路線及方向 |
+| `stops.json` | 巴士站點 |
+| `lrt-lines.json` | LRT 幾何、車站順序 |
+| `lrt-stations.json` | LRT 站點 |
+| `live-route.json` | 車輛觀測 |
+| `lrt-schedule-profiles.json` | 班距區間 |
+| `route-geometries.json` | 巴士路線折線 |
+| `walking-path.json` | 虛構步行幾何 |
 
-## 🔌 Custom DataProvider
+<a id="custom-dataprovider"></a>
+
+## 🔌 自訂 DataProvider
 
 ```ts
 import type { DataProvider } from "@onedirect/data-fetcher-provider-layer";
@@ -211,26 +225,26 @@ export class BackendProvider implements DataProvider {
     return this.client.route(routeId);
   }
 
-  // 實作其餘 method，並把 vendor payload 轉成 shared contracts。
+  // 實作其餘方法，並把廠商資料轉成共用契約。
 }
 ```
 
-Host provider 負責：
+宿主供應商負責：
 
-- Authentication。
-- Timeout／AbortSignal。
-- Backend-specific retry。
-- Error mapping。
-- Cache invalidation。
-- Secrets management。
+- 身分驗證。
+- 逾時／`AbortSignal`。
+- 後端專屬重試。
+- 錯誤映射。
+- 快取失效。
+- 秘密管理。
 
 ## 🧱 錯誤與邊界
 
-- 不要在 provider 外 leak vendor response。
-- 不要把 transient error 當成 empty data。
-- Cache 不應回傳 mutable reference。
-- Fallback 失敗時應保留原始 error context。
-- Retry 不應無限重試。
+- 不要在供應商外洩漏廠商回應。
+- 不要把暫時性錯誤當成空資料。
+- 快取不應回傳可變更的參考。
+- 備援失敗時應保留原始錯誤脈絡。
+- 重試不應無限重試。
 
 ## ✅ 測試
 
@@ -238,80 +252,82 @@ Host provider 負責：
 npm run test -w @onedirect/data-fetcher-provider-layer
 ```
 
-覆蓋 defensive copies、geometry、TTL expiry、retry delay、fallback、cache reload。
+覆蓋防禦性複本、幾何、TTL 到期、重試延遲、備援、快取重新載入。
 
 ## 🔒 安全邊界
 
-- Fixture 必須虛構。
-- 不可加入真實 endpoint、Token、Cookie、Headers、簽名或 production payload。
-- Provider log 不應包含 credential 或完整 upstream body。
+- 測試資料必須虛構。
+- 不可加入真實端點、權杖、Cookie、HTTP 標頭、簽章或正式環境資料。
+- 供應商日誌不應包含憑證或完整上游回應內容。
 
 ## 🤖 AI 協作
 
-修改 contracts 或 wrappers 前先閱讀 [AGENTS.md](./AGENTS.md)。
+修改契約或包裝器前先閱讀 [AGENTS.md](./AGENTS.md)。
 
 ## ✅ 適合使用場景
 
-- 多個 frontend／backend modules 需要共用同一套 transit contracts。
-- 你希望在沒有 production credentials 時仍可完整開發。
-- 你需要一致 cache、retry 與 fallback 行為。
-- 你想把 vendor SDK 隔離在 host application。
-- 你要把 shared types 發佈成獨立 npm package。
+- 多個前端／後端模組需要共用同一套交通契約。
+- 你希望在沒有正式環境憑證時仍可完整開發。
+- 你需要一致快取、重試與備援行為。
+- 你想把廠商 SDK 隔離在宿主應用程式。
+- 你要把共用型別發佈成獨立 npm 套件。
 
 ## 🚫 不適合使用場景
 
-- 直接包含 operator-specific web scraping。
-- 在 frontend bundle 內保存 service-role credentials。
-- 把 raw upstream response 當成 public contract。
-- 無限制 retry 或永久 cache。
+- 直接包含營運商專屬網頁擷取。
+- 在前端套件內保存服務角色憑證。
+- 把原始上游回應當成公開契約。
+- 無限制重試或永久快取。
 
-## 🧭 Contract Design Rules
+## 🧭 契約設計規則
 
-1. IDs 一律以 string 對外。
-2. Coordinates 使用 `{ lat, lng }`。
-3. 所有 arrays 保持 deterministic order。
-4. Optional 不代表 unknown；不使用 vendor-specific passthrough。
-5. Provider 不應回傳 mutable internal reference。
-6. Error 應保持可觀察，不可靜默變成空資料。
-7. Cache key 必須包含所有影響結果的參數。
+1. ID 一律以字串對外。
+2. 座標使用 `{ lat, lng }`。
+3. 所有陣列保持確定性順序。
+4. 可選不代表未知；不使用廠商專屬直接傳透。
+5. 供應商不應回傳可變更的內部參考。
+6. 錯誤應保持可觀察，不可靜默變成空資料。
+7. 快取鍵必須包含所有影響結果的參數。
 
-## 🔌 Provider Method Reference
+## 🔌 供應商方法參考
 
-### Routes
+### 路線
 
-`getRoutes()` 回傳巴士 route catalog；`getRoute(routeId)` 回傳單一路線，找不到時為 `null`。
+`getRoutes()` 回傳巴士路線目錄；`getRoute(routeId)` 回傳單一路線，找不到時為 `null`。
 
-### Stops
+### 站點
 
-`getStops()` 回傳 bus stops；`getLrtStations()` 回傳 LRT stops。兩者都使用 `TransitStop`。
+`getStops()` 回傳巴士站點；`getLrtStations()` 回傳 LRT 站點。兩者都使用 `TransitStop`。
 
 ### LRT
 
-`getLrtLines()` 提供 station order 及 line geometry；`getLrtScheduleProfile()` 提供 headway windows。
+`getLrtLines()` 提供車站順序及路線幾何；`getLrtScheduleProfile()` 提供班距區間。
 
-### Geometry
+### 幾何
 
-`getRouteGeometries()` 回傳 route direction 的 geographic line；`getWalkingPath()` 回傳步行 geometry。
+`getRouteGeometries()` 回傳路線方向的地理線；`getWalkingPath()` 回傳步行幾何。
 
-### Live
+### 即時資料
 
-`getLiveRoute(routeId, direction)` 回傳 observed stop sequence、vehicle position 與速度。
+`getLiveRoute(routeId, direction)` 回傳觀測站序、車輛位置與速度。
 
-### Reload
+### 重新載入
 
-`reload()` 用作 invalidate cache 及重新載入 catalog。
+`reload()` 用於使快取失效及重新載入目錄。
 
-## 🧩 Integration Patterns
+<a id="integration-patterns"></a>
 
-### REST Adapter
+## 🧩 整合模式
 
-Host provider 以 `fetch` 或 SDK 取得資料，於內部完成 authentication，之後 map 成 shared contracts。
+### REST 轉接器
 
-### Database Adapter
+宿主供應商以 `fetch` 或 SDK 取得資料，於內部完成身分驗證，之後映射成共用契約。
 
-SQL query result 應先正規化，再傳出 typed arrays；不要將 database row 直接當成 public type。
+### 資料庫轉接器
 
-### Composite Provider
+SQL 查詢結果應先正規化，再傳出具型別陣列；不要將資料庫資料列直接當成公開型別。
+
+### 組合供應商
 
 可以組合：
 
@@ -322,73 +338,81 @@ const provider = new CachedDataProvider(
 );
 ```
 
-### Test Provider
+### 測試供應商
 
-Tests 可使用 `MockDataProvider(latency)` 模擬 slow response；failure／fallback 則以 local subclass 注入 error。
+測試可使用 `MockDataProvider(latency)` 模擬慢速回應；失敗／備援則以本地子類別注入錯誤。
 
-## 🗃️ Cache Semantics
+## 🗃️ 快取語意
 
-- Cache expiry 以 milliseconds 為單位。
-- 回傳 cloned output。
-- `reload()` 清空整個 cache。
-- Key 必須包含 route、stop、direction 或 coordinate。
-- Stale read 需要 caller 明確要求。
+- 快取到期以毫秒為單位。
+- 回傳複製後的輸出。
+- `reload()` 清空整個快取。
+- 鍵必須包含路線、站點、方向或座標。
+- 過期讀取需要呼叫端明確要求。
 
-## 🔁 Retry Semantics
+## 🔁 重試語意
 
-- Retry 只應包裝 transient operation。
-- `maxAttempts` 包含第一次 attempt。
-- Delay 使用 exponential backoff。
-- 測試注入 sleeper。
-- Permanent validation errors 不應重試。
+- 重試只應包裝暫時性操作。
+- `maxAttempts` 包含第一次嘗試。
+- 延遲使用指數退避。
+- 測試注入睡眠函式。
+- 永久性驗證錯誤不應重試。
 
-## 🧯 Troubleshooting
+<a id="troubleshooting"></a>
 
-### Cache 一直是舊資料
+## 🧯 疑難排解
 
-確認 TTL；需要即時刷新時呼叫 `reload()` 或使用 shorter TTL。
+### 快取一直是舊資料
 
-### Fallback 沒有生效
+確認 TTL；需要即時刷新時呼叫 `reload()` 或使用更短 TTL。
 
-檢查 primary 是否真的 throw；若它回傳空 array，fallback wrapper 不會判斷為 failure。
+### 備援沒有生效
+
+檢查主要供應商是否真的拋出錯誤；若它回傳空陣列，備援包裝器不會判斷為失敗。
 
 ### 回傳資料被外部修改
 
-Mock 與 cache 已 clone；自訂 provider 亦應遵守 defensive copy rule。
+模擬與快取已複製；自訂供應商亦應遵守防禦性複本規則。
 
-### Tests 很慢
+### 測試很慢
 
-不要使用 production latency；`latencyMs` 只用於少數 loading-state tests。
+不要使用正式環境延遲；`latencyMs` 只用於少數載入狀態測試。
 
-## ❓ FAQ
+<a id="faq"></a>
 
-### Provider 可以 cache 幾久？
+## ❓ 常見問題
 
-依 backend 更新頻率；Demo 預設 30 秒。
+### 供應商可以快取多久？
 
-### 可否直接回傳 vendor response？
+依後端更新頻率；示範預設 30 秒。
 
-不可以。必須先 map 成 shared contracts。
+### 可否直接回傳廠商回應？
 
-### Fallback 應否 silent？
+不可以。必須先映射成共用契約。
 
-不應完全 silent；`activeSources()` 及 host logs 應可觀察。
+### 備援應否靜默？
 
-### MockDataProvider 是否 production ready？
+不應完全靜默；`activeSources()` 及宿主日誌應可觀察。
 
-它是 deterministic test／demo provider，不是 production backend。
+### `MockDataProvider` 是否可供正式環境使用？
 
-## 🗺️ Roadmap
+它是具確定性的測試／示範供應商，不是正式環境後端。
 
-- [ ] Add async single-flight provider wrapper.
-- [ ] Add structured provider error classes.
-- [ ] Add optional response schema validation.
-- [ ] Add pagination contracts for large catalogs.
+<a id="roadmap"></a>
 
-## 📄 License
+## 🗺️ 發展藍圖
+
+- [ ] 加入非同步請求合併供應商包裝器。
+- [ ] 加入結構化供應商錯誤類別。
+- [ ] 加入可選的回應結構描述驗證。
+- [ ] 加入大型目錄的分頁契約。
+
+<a id="license"></a>
+
+## 📄 授權條款
 
 Apache-2.0，詳見 [LICENSE](../LICENSE)。
 
 ---
 
-<p align="center"><a href="#">Back to top</a></p>
+<p align="center"><a href="#">返回頂部</a></p>

@@ -1,62 +1,58 @@
-# 📖 OneDirect Documentation
+# 📖 OneDirect 文件
 
 <p align="right">
-  <a href="../README.md">專案首頁</a> · <a href="../README.en.md">Project Home</a>
+  <a href="../README.md">專案首頁</a> · <a href="../README.en.md">English (UK) 首頁</a>
 </p>
 
-> Bilingual documentation index. 中文在前，English follows each section.
+> 雙語文件索引。相同內容收錄於單一文件，每頁先列繁體中文，再列 English (UK)，並使用穩定本機連結，不依賴外部執行期服務。
 
 ## 🇭🇰 繁體中文
 
-### Getting Started
+### 入門
 
-| Document | Description |
+| 文件 | 說明 |
 | --- | --- |
-| [Installation](./getting-started/INSTALLATION.md) | Node/npm requirements、install、build、test 及 demo |
-| [Quick Start](./getting-started/QUICK_START.md) | 最短流程啟動及執行四個核心 |
-| [Provider Integration](./getting-started/PROVIDER_INTEGRATION.md) | 實作 host `DataProvider` 的安全方式 |
+| [安裝](./getting-started/INSTALLATION.md) | Node.js／npm 環境需求、安裝、建置、測試及示範 |
+| [快速開始](./getting-started/QUICK_START.md) | 最短流程啟動及執行四個核心 |
+| [供應商整合](./getting-started/PROVIDER_INTEGRATION.md) | 安全實作宿主 `DataProvider` |
 
-### Architecture
+### 架構
 
-| Document | Description |
+| 文件 | 說明 |
 | --- | --- |
-| [Architecture](./architecture/ARCHITECTURE.md) | System context、資料流及 module composition |
-| [Operating Flow](./architecture/OPERATING_FLOW.md) | 四段動畫、request lifecycle、engine responsibilities 及估算參數 |
-| [Module Boundaries](./architecture/MODULE_BOUNDARIES.md) | 核心依賴方向、ownership 與 extension rules |
+| [架構](./architecture/ARCHITECTURE.md) | 系統脈絡、資料流及模組組合 |
+| [運作流程](./architecture/OPERATING_FLOW.md) | 四段動畫、請求生命週期、引擎職責及估算參數 |
+| [模組邊界](./architecture/MODULE_BOUNDARIES.md) | 核心依賴方向、擁有權及擴充規則 |
 
-### Reference
+### 參考
 
-| Document | Description |
+| 文件 | 說明 |
 | --- | --- |
-| [API Reference](./reference/API_REFERENCE.md) | 四個核心 package 的 exports 與 examples |
-| [Environment](./reference/ENVIRONMENT.md) | `.env.example` variables 及 secret handling |
-| [Compatibility](./reference/COMPATIBILITY.md) | Runtime、browser、ESM 及 version compatibility |
+| [API 參考](./reference/API_REFERENCE.md) | 四個核心套件的匯出介面與範例 |
+| [環境設定](./reference/ENVIRONMENT.md) | `.env.example` 變數及秘密處理 |
+| [相容性](./reference/COMPATIBILITY.md) | 執行環境、瀏覽器、ESM 及版本相容性 |
 
-### Operations
+### 操作
 
-| Document | Description |
+| 文件 | 說明 |
 | --- | --- |
-| [Testing](./operations/TESTING.md) | Tests、sanitizer、quality gates 及 CI steps |
-| [Troubleshooting](./operations/TROUBLESHOOTING.md) | 常見 build、workspace、demo 及 type errors |
-| [Demo Guide](./operations/DEMO_GUIDE.md) | Demo Hub 功能及操作方式 |
-| [Release Checklist](./operations/RELEASE_CHECKLIST.md) | 公開前完整檢查 |
+| [測試](./operations/TESTING.md) | 測試、去敏掃描器、品質閘門及 CI 步驟 |
+| [疑難排解](./operations/TROUBLESHOOTING.md) | 常見建置、工作區、示範及型別錯誤 |
+| [示範指南](./operations/DEMO_GUIDE.md) | Demo Hub 功能及操作方式 |
+| [發佈檢查清單](./operations/RELEASE_CHECKLIST.md) | 公開前完整檢查 |
 
-### Project
+### 專案
 
-| Document | Description |
+| 文件 | 說明 |
 | --- | --- |
-| [Roadmap](./project/ROADMAP.md) | 已規劃功能及長期方向 |
-| [FAQ](./project/FAQ.md) | 架構、安全及使用問題 |
-| [Changelog](./project/CHANGELOG.md) | Version history |
+| [發展藍圖](./project/ROADMAP.md) | 已規劃功能及長期方向 |
+| [常見問題](./project/FAQ.md) | 架構、安全及使用問題 |
+| [變更記錄](./project/CHANGELOG.md) | 版本歷史 |
 
-## 🇬🇧 English
+## 文件規則
 
-The same documents are bilingual in a single file. Each page contains Traditional Chinese first and English second, with stable local links and no external runtime dependencies.
-
-## Documentation Rules
-
-- Use fictional data only.
-- Link to local files rather than unpublished external docs.
-- Keep Chinese and English sections in sync.
-- Update API examples when exported contracts change.
-- Run `npm run verify` after documentation or code changes.
+- 只使用虛構資料。
+- 連結至本機檔案，不指向尚未發布的外部文件。
+- 保持中英文段落同步。
+- 匯出契約變更時，同步更新 API 範例。
+- 文件或程式碼變更後執行 `npm run verify`。

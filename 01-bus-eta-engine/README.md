@@ -1,20 +1,20 @@
 # 🚌 Bus ETA Engine
 
 <p align="center">
-  <img src="../assets/readme/bus-eta-banner.svg" alt="Bus ETA Engine banner" width="100%" />
+  <img src="../assets/readme/bus-eta-banner.png" alt="Bus ETA Engine 橫幅" width="100%" />
 </p>
 
 <p align="right">
-  <strong>繁體中文</strong> · <a href="./README.en.md">English</a> ·
+  <strong>繁體中文</strong> · <a href="./README.en.md">English (UK)</a> ·
   <a href="../README.md">專案首頁</a>
 </p>
 
 <p>
   <kbd>TypeScript</kbd>
   <kbd>ETA</kbd>
-  <kbd>Live Snapshot</kbd>
-  <kbd>Direction Matching</kbd>
-  <kbd>Boundary Tested</kbd>
+  <kbd>即時快照</kbd>
+  <kbd>方向配對</kbd>
+  <kbd>邊界測試</kbd>
   <kbd>Apache-2.0</kbd>
 </p>
 
@@ -22,76 +22,84 @@
 
 - [問題背景](#這個模組解決什麼問題)
 - [功能與 API](#主要-api)
-- [ETA Pipeline](#eta-pipeline)
-- [Quick Start](#quick-start)
+- [ETA 流程](#eta-pipeline)
+- [快速開始](#quick-start)
 - [完整範例](#完整使用範例)
-- [Custom DataProvider](#custom-dataprovider)
-- [Edge Cases](#edge-cases)
-- [Integration Recipes](#integration-recipes)
-- [Tests](#測試)
-- [Troubleshooting](#troubleshooting)
-- [FAQ](#faq)
-- [Roadmap](#roadmap)
-- [Security](#安全邊界)
-- [License](#license)
+- [自訂 DataProvider](#custom-dataprovider)
+- [邊界情況](#edge-cases)
+- [整合範例](#integration-recipes)
+- [測試](#測試)
+- [疑難排解](#troubleshooting)
+- [常見問題](#faq)
+- [發展藍圖](#roadmap)
+- [安全邊界](#安全邊界)
+- [授權條款](#license)
 
-> **把車輛位置、速度及站序轉成可顯示的到站時間、倒數狀態與 downstream ETA。**
+> **把車輛位置、速度及站序轉成可顯示的到站時間、倒數狀態與下游 ETA。**
+
+<a id="這個模組解決什麼問題"></a>
 
 ## 🧩 這個模組解決什麼問題？
 
 Bus ETA 資料通常有四類風險：
 
-1. Arrival payload 含重複、負數、非數字或過大的 minutes。
-2. Live data 的站序與本地方向資料不完全一致。
-3. 車輛可能停低、速度為零，或資料已經過期。
-4. UI 同時處理 parsing、matching、倒數與顯示，令邊界情況難以測試。
+1. 到站資料包含重複、負數、非數字或過大的分鐘數。
+2. 即時資料的站序與本地路線方向不完全一致。
+3. 車輛可能靜止、速度為零，或資料已經過期。
+4. 介面同時處理解析、配對、倒數與顯示，令邊界情況難以測試。
 
-此 package 將上述工作拆成 pure functions 與明確 domain errors，不直接連任何 transit API。
+此套件將上述工作拆成純函式與明確的領域錯誤，不直接連線任何交通 API。
 
 ## ✨ 功能一覽
 
-| 能力 | Export | 結果 |
+| 能力 | 匯出 | 結果 |
 | --- | --- | --- |
-| ETA payload cleaning | `parseEtaPayload` | `EtaSnapshot` |
-| Live payload normalization | `parseLiveRouteSnapshot` | `LiveRouteSnapshot` |
-| Countdown state | `deriveEtaState` | `EtaState` |
-| Vehicle-to-stop estimation | `estimateStopArrivals` | `StopArrivalEstimate[]` |
-| Direction matching | `matchRouteDirection` | `DirectionMatch \| null` |
-| Stop normalization | `normalizeStopCode` | canonical station code |
-| LRT headway helper | `calculateLrtSchedule` | `LrtArrivalSchedule \| null` |
+| 清理 ETA 資料 | `parseEtaPayload` | `EtaSnapshot` |
+| 正規化即時資料 | `parseLiveRouteSnapshot` | `LiveRouteSnapshot` |
+| 倒數狀態 | `deriveEtaState` | `EtaState` |
+| 車輛至站點估算 | `estimateStopArrivals` | `StopArrivalEstimate[]` |
+| 方向配對 | `matchRouteDirection` | `DirectionMatch \| null` |
+| 站點正規化 | `normalizeStopCode` | 標準站點代碼 |
+| LRT 班距輔助函式 | `calculateLrtSchedule` | `LrtArrivalSchedule \| null` |
 
-## 📊 At a Glance
+## 📊 概覽
 
-| Metric | Value |
+| 指標 | 數值 |
 | --- | ---: |
-| Test files | 2 |
-| Unit tests in package | 16 |
-| External network calls | 0 |
-| Supported states | 5 |
-| Default dependency | Provider layer |
+| 測試檔案 | 2 |
+| 套件內單元測試 | 16 |
+| 外部網絡呼叫 | 0 |
+| 支援狀態 | 5 |
+| 預設相依 | 供應商層 |
 
-## 🔄 ETA Pipeline
+<a id="eta-pipeline"></a>
+
+## 🔄 ETA 流程
 
 <p align="center">
-  <img src="../assets/readme/bus-eta-flow.svg" alt="Bus ETA parsing, matching and arrival estimation pipeline" width="100%" />
+  <img src="../assets/readme/bus-eta-flow.svg" alt="Bus ETA 解析、配對及到站估算流程" width="100%" />
 </p>
 
 ```mermaid
 flowchart LR
-    A["LiveRouteSnapshot"] --> B["Direction Matcher"]
-    B --> C["Vehicle Segment + Speed"]
-    C --> D["Arrival Estimator"]
-    D --> E["EtaState + Stop Estimates"]
+    A["LiveRouteSnapshot"] --> B["方向配對器"]
+    B --> C["車輛路段＋速度"]
+    C --> D["到站估算器"]
+    D --> E["EtaState + 站點估算"]
 ```
 
-## 🚀 Quick Start
+<a id="quick-start"></a>
+
+## 🚀 快速開始
 
 ```powershell
 npm run build -w @onedirect/bus-eta-engine
 npm run test -w @onedirect/bus-eta-engine
 ```
 
-package 使用 `MockDataProvider` 進行 tests，不需要 credentials。
+套件使用 `MockDataProvider` 進行測試，不需要憑證。
+
+<a id="主要-api"></a>
 
 ## 🔌 主要 API
 
@@ -99,19 +107,19 @@ package 使用 `MockDataProvider` 進行 tests，不需要 credentials。
 
 | 輸入 | 行為 | 錯誤 |
 | --- | --- | --- |
-| ETA object | Trim IDs、驗證日期、sort／dedupe arrivals | `EtaParseError` |
-| Direction 0／1 | 保留方向 | Invalid route／date 會失敗 |
-| Arrival list | 移除負數、NaN 與過大值 | 空 arrivals 可接受 |
+| ETA 物件 | 修剪 ID、驗證日期、排序及去重到站資料 | `EtaParseError` |
+| 方向 0／1 | 保留方向 | 無效路線／日期會失敗 |
+| 到站清單 | 移除負數、NaN 與過大值 | 空清單可接受 |
 
 ### `deriveEtaState(snapshot, options?)`
 
-| State | 條件 |
+| 狀態 | 條件 |
 | --- | --- |
-| `arriving` | 調整後 minutes = `0` |
-| `approaching` | `1–2` minutes |
-| `scheduled` | `> 2` minutes |
-| `stale` | Data age 超過 threshold |
-| `unavailable` | 沒有 arrivals |
+| `arriving` | 調整後分鐘數 = `0` |
+| `approaching` | `1–2` 分鐘 |
+| `scheduled` | `> 2` 分鐘 |
+| `stale` | 資料年齡超過閾值 |
+| `unavailable` | 沒有到站資料 |
 
 `options`：
 
@@ -122,12 +130,12 @@ package 使用 `MockDataProvider` 進行 tests，不需要 credentials。
 
 計算方式：
 
-1. 正規化 live stop code。
-2. 將 live stop 對應到本地 route index。
-3. 計算站與站之間 Haversine 距離。
-4. 依 vehicle segment、半速度 offset 及 speed 計算 remaining minutes。
+1. 正規化即時站點代碼。
+2. 將即時站點對應到本地路線索引。
+3. 計算站與站之間的 Haversine 距離。
+4. 依車輛路段、半速偏移及速度計算剩餘分鐘數。
 5. 過濾速度 `<= 0` 的車輛。
-6. 每個站最多保留 `maxArrivalsPerStop` 個 arrivals。
+6. 每個站最多保留 `maxArrivalsPerStop` 筆到站資料。
 
 ```ts
 type StopArrivalEstimate = {
@@ -146,14 +154,16 @@ type StopArrivalEstimate = {
 
 ### `matchRouteDirection(route, liveStops, options?)`
 
-Direction matcher 同時考慮：
+方向配對器會同時考慮：
 
-- 完全站碼匹配。
-- 名稱匹配。
-- 站序 index offset。
-- Coverage threshold。
+- 完全站碼配對。
+- 名稱配對。
+- 站序索引偏移。
+- 覆蓋率閾值。
 
-預設 `minCoverage = 0.5`、`maxIndexOffset = 3`。匹配不足時回傳 `null`，不會強制選第一個方向。
+預設 `minCoverage = 0.5`、`maxIndexOffset = 3`。配對覆蓋不足時回傳 `null`，不會強制選取第一個方向。
+
+<a id="完整使用範例"></a>
 
 ## 🧵 完整使用範例
 
@@ -193,7 +203,9 @@ if (route && live) {
 }
 ```
 
-## 🔌 Custom DataProvider
+<a id="custom-dataprovider"></a>
+
+## 🔌 自訂 DataProvider
 
 ```ts
 import { MockDataProvider } from "@onedirect/data-fetcher-provider-layer";
@@ -207,16 +219,20 @@ class HostEtaProvider extends MockDataProvider {
 }
 ```
 
-Host provider 負責 auth、timeout、retry 及 vendor payload mapping。Bus ETA Engine 只接收 normalized contracts。
+宿主供應商負責身分驗證、逾時、重試及外部廠商資料映射。Bus ETA Engine 只接收正規化契約。
 
-## 🧱 Edge Cases
+<a id="edge-cases"></a>
 
-- 同一 arrival minutes 只保留第一個合法值。
-- Arrival minutes 上限為 `360`。
-- `speedKmh = 0` 不產生 estimate。
-- Vehicle segment 必須早於 target stop。
-- Invalid coordinate 會被視為無限距離，不會產生虛假 ETA。
-- 舊資料會由 `stale` state 明確表示。
+## 🧱 邊界情況
+
+- 同一到站分鐘數只保留第一個合法值。
+- 到站分鐘數上限為 `360`。
+- `speedKmh = 0` 不產生估算。
+- 車輛路段必須早於目標站點。
+- 無效座標會被視為無限距離，不會產生虛假 ETA。
+- 舊資料會由 `stale` 狀態明確表示。
+
+<a id="測試"></a>
 
 ## ✅ 測試
 
@@ -226,19 +242,21 @@ npm run test -w @onedirect/bus-eta-engine
 
 覆蓋：
 
-- Zero-minute boundary。
-- Stale 與 unavailable states。
-- Duplicate／invalid arrivals。
-- Ordered／reversed direction。
-- Lane suffix 與 hyphen-in-code。
-- Stationary vehicle。
-- Downstream arrival estimation。
+- 零分鐘邊界。
+- 過期與不可用狀態。
+- 重複／無效到站資料。
+- 順向／反向方向。
+- 車道後綴與代碼中的連字號。
+- 靜止車輛。
+- 下游到站估算。
+
+<a id="安全邊界"></a>
 
 ## 🔒 安全邊界
 
-- 不加入真實 endpoint、headers、cookies 或 scraper。
-- 不接受 production live payload 作 fixture。
-- 不記錄 vehicle 或 user 的私人位置。
+- 不加入真實端點、HTTP 標頭、Cookie 或網頁擷取器。
+- 不接受正式環境即時資料作為測試資料。
+- 不記錄車輛或使用者的私人位置。
 
 ## 🤖 AI 協作
 
@@ -246,32 +264,34 @@ npm run test -w @onedirect/bus-eta-engine
 
 ## ✅ 何時適合使用
 
-- 你的 app 已有 route directions，但需要把 live vehicle observations 轉成到站時間。
-- 你需要在 UI 顯示 arriving／approaching／scheduled／stale。
-- 你需要把方向匹配失敗明確變成 error，而不是顯示錯誤 ETA。
-- 你想用固定 clock 為時間邏輯建立 deterministic tests。
+- 你的應用程式已有路線方向，但需要把即時車輛觀測轉成到站時間。
+- 你需要在介面顯示 `arriving`／`approaching`／`scheduled`／`stale`。
+- 你需要把方向配對失敗明確變成錯誤，而不是顯示錯誤 ETA。
+- 你想用固定時鐘為時間邏輯建立具確定性的測試。
 
 ## 🚫 何時不應使用
 
-- 需要直接 scrape 動態網頁。
-- 需要管理 provider authentication 或 upstream retry。
-- 需要計算完整 A 到 B journey。
-- 需要渲染 map 或 bottom sheet。
+- 需要直接擷取動態網頁。
+- 需要管理供應商身分驗證或上游重試。
+- 需要計算完整 A 到 B 行程。
+- 需要渲染地圖或底部面板。
 
-## 📦 Data Contracts
+## 📦 資料契約
 
-| Contract | 重要欄位 |
+| 契約 | 重要欄位 |
 | --- | --- |
-| `TransitRoute` | `directions[]`、route metadata |
-| `RouteDirection` | `stops[]`、index、name |
-| `LiveRouteSnapshot` | route、direction、observedAt、stops |
-| `LiveStopObservation` | stop code、vehicles |
-| `EtaSnapshot` | generatedAt、arrivals、source |
-| `StopArrivalEstimate` | stop、minutes、vehicle arrivals |
+| `TransitRoute` | `directions[]`、路線中繼資料 |
+| `RouteDirection` | `stops[]`、索引、名稱 |
+| `LiveRouteSnapshot` | 路線、方向、`observedAt`、站點 |
+| `LiveStopObservation` | 站點代碼、車輛 |
+| `EtaSnapshot` | `generatedAt`、到站資料、來源 |
+| `StopArrivalEstimate` | 站點、分鐘數、車輛到站資料 |
 
-以上 contracts 全部由 `02-data-fetcher-provider-layer` 提供。
+以上契約全部由 `02-data-fetcher-provider-layer` 提供。
 
-## 🍳 Integration Recipes
+<a id="integration-recipes"></a>
+
+## 🍳 整合範例
 
 ### React 顯示 ETA
 
@@ -280,95 +300,103 @@ const state = deriveEtaState(snapshot, { now: new Date() });
 
 return (
   <span data-state={state.state}>
-    {state.minutes ?? "—"} min
+    {state.minutes ?? "—"} 分鐘
   </span>
 );
 ```
 
-### Route Detail
+### 路線詳情
 
-1. 以 route ID 取得 local route。
-2. 以 selected direction 取得 live snapshot。
-3. 執行 direction matching。
-4. 產生全部 stop estimates。
-5. UI 只 render typed output。
+1. 以路線 ID 取得本地路線。
+2. 以選定方向取得即時快照。
+3. 執行方向配對。
+4. 產生全部站點估算。
+5. 介面只渲染具型別輸出。
 
-### Nearby Route Card
+### 附近路線卡片
 
-只需要 selected stop estimate，不需預先計算整條路線的 presentation。
+只需要所選站點估算，不需預先計算整條路線的呈現。
 
-## 🎯 Determinism
+## 🎯 確定性
 
 - `distanceInMeters` 使用固定地球半徑。
-- Arrival minutes 使用 `Math.ceil`。
-- Vehicles 依 minutes、vehicle ID 排序。
-- Direction candidate 使用 score 及 direction index tie-break。
-- Schedule 明確傳入 UTC offset。
+- 到站分鐘數使用 `Math.ceil`。
+- 車輛依分鐘數、車輛 ID 排序。
+- 方向候選使用分數及方向索引決勝。
+- 班次表明確傳入 UTC 偏移。
 
 ## ⚡ 效能
 
-此 package 的計算量與 route stops 及 vehicle count 成正比。一般市區路線不會構成壓力。
+此套件的計算量與路線站點數及車輛數成正比。一般市區路線不會構成壓力。
 
 建議：
 
-- 不要為每次 render 重新 fetch live snapshot。
-- Provider caching 應在 `02` 或 host 實作。
-- 只在需要時計算 selected route。
-- 若 route network 很大，先 filter route／direction。
+- 不要為每次渲染重新擷取即時快照。
+- 供應商快取應在 `02` 或宿主實作。
+- 只在需要時計算所選路線。
+- 若路線網絡很大，先過濾路線／方向。
 
-## 🧯 Troubleshooting
+<a id="troubleshooting"></a>
 
-### 所有 arrivals 都變成 unavailable
+## 🧯 疑難排解
 
-確認 `generatedAt` 合法、arrivals 不是負數或超過上限，並確認 provider 回傳的是 expected shape。
+### 所有到站資料都變成不可用
 
-### Direction 永遠 match 不到
+確認 `generatedAt` 合法、到站資料不是負數或超過上限，並確認供應商回傳的是預期結構。
 
-檢查 stop code suffix、route data 順序及 `minCoverage`。若 coverage 真的不足，不應降低 threshold 來強行顯示。
+### 方向永遠配對不到
 
-### ETA 一直是 null
+檢查站點代碼後綴、路線資料順序及 `minCoverage`。若覆蓋率真的不足，不應降低閾值來強行顯示。
 
-檢查 vehicle speed 是否大於零，以及 target stop 是否在 vehicle segment 之後。
+### ETA 一直是 `null`
 
-### Stale state 太早出現
+檢查車輛速度是否大於零，以及目標站點是否在車輛路段之後。
+
+### 過期狀態太早出現
 
 調整 `staleAfterSeconds`，但不要用極長時間隱藏資料過期。
 
-## ❓ FAQ
+<a id="faq"></a>
+
+## ❓ 常見問題
 
 ### 可以只用 `deriveEtaState` 嗎？
 
-可以，但你需要提供符合 `EtaSnapshot` 的 typed input。
+可以，但你需要提供符合 `EtaSnapshot` 的具型別輸入。
 
-### 可以改用 average speed 嗎？
+### 可以改用平均速度嗎？
 
-可以，但應保留 speed source 與 fallback reason，避免 ETA 看似 realtime。
+可以，但應保留速度來源與備援原因，避免 ETA 看似即時資料。
 
-### 為何不用 straight-line distance 作唯一估算？
+### 為何不用直線距離作唯一估算？
 
-此模組以 stop-to-stop geographic distance 作 deterministic baseline；更高準確度幾何應由 host 提供。
+此模組以站到站地理距離作確定性基準；更高準確度幾何應由宿主提供。
 
-### 是否支援 circular route？
+### 是否支援循環路線？
 
-目前以 directional stop order 處理；circular 行為應由 provider 正確建立 directions。
+目前以方向性站序處理；循環路線行為應由供應商正確建立方向。
 
-## 🗺️ Roadmap
+<a id="roadmap"></a>
 
-- [ ] Add configurable speed profiles.
-- [ ] Add richer arrival confidence metadata.
-- [ ] Add circular-route test fixtures.
-- [ ] Add benchmark cases for long routes.
+## 🗺️ 發展藍圖
+
+- [ ] 加入可設定的速度模型。
+- [ ] 加入更豐富的到站信心程度中繼資料。
+- [ ] 加入循環路線測試資料。
+- [ ] 加入長路線的基準測試案例。
 
 ## 📚 延伸閱讀
 
-- [Provider Layer](../02-data-fetcher-provider-layer/README.md)
-- [English version](./README.en.md)
-- [Security Policy](../SECURITY.md)
+- [供應商層](../02-data-fetcher-provider-layer/README.md)
+- [English (UK) 版本](./README.en.md)
+- [安全政策](../SECURITY.md)
 
-## 📄 License
+<a id="license"></a>
+
+## 📄 授權條款
 
 Apache-2.0，詳見 [LICENSE](../LICENSE)。
 
 ---
 
-<p align="center"><a href="#">Back to top</a></p>
+<p align="center"><a href="#">返回頂部</a></p>

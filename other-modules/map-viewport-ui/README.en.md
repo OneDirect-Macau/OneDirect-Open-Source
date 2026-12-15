@@ -1,7 +1,7 @@
 # 🗺️ Map Viewport UI
 
 <p align="center">
-  <img src="../../assets/readme/map-banner.svg" alt="Map Viewport UI banner" width="100%" />
+  <img src="../../assets/readme/map-banner.png" alt="Map Viewport UI banner" width="100%" />
 </p>
 
 <p align="right">

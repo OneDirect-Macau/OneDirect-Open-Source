@@ -1,7 +1,7 @@
 # 📍 Geofencing Engine
 
 <p align="center">
-  <img src="../../assets/readme/geofencing-banner.svg" alt="Geofencing Engine banner" width="100%" />
+  <img src="../../assets/readme/geofencing-banner.png" alt="Geofencing Engine banner" width="100%" />
 </p>
 
 <p align="right">

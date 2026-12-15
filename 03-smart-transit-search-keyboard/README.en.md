@@ -1,7 +1,7 @@
 # ⌨️ Smart Transit Search Keyboard
 
 <p align="center">
-  <img src="../assets/readme/search-banner.svg" alt="Smart Transit Search Keyboard banner" width="100%" />
+  <img src="../assets/readme/search-banner.png" alt="Smart Transit Search Keyboard banner" width="100%" />
 </p>
 
 <p align="right">

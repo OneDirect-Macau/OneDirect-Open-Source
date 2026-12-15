@@ -1,7 +1,7 @@
 # 🧭 Transit Navigation
 
 <p align="center">
-  <img src="../assets/readme/navigation-banner.svg" alt="Transit Navigation banner" width="100%" />
+  <img src="../assets/readme/navigation-banner.png" alt="Transit Navigation banner" width="100%" />
 </p>
 
 <p align="right">
