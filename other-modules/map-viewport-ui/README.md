@@ -1,56 +1,62 @@
 # 🗺️ Map Viewport UI
 
 <p align="center">
-  <img src="../../assets/readme/map-banner.svg" alt="Map Viewport UI banner" width="100%" />
+  <img src="../../assets/readme/map-banner.png" alt="地圖視窗介面橫幅" width="100%" />
 </p>
 
 <p align="right">
-  <strong>繁體中文</strong> · <a href="./README.en.md">English</a> ·
-  <a href="../README.md">Other Modules</a>
+  <strong>繁體中文</strong> · <a href="./README.en.md">English (UK)</a> ·
+  <a href="../README.md">其他模組</a>
 </p>
 
 <p>
-  <kbd>Auxiliary</kbd>
+  <kbd>輔助功能</kbd>
   <kbd>React 18</kbd>
-  <kbd>Clustering</kbd>
-  <kbd>Light / Dark</kbd>
+  <kbd>站點聚合</kbd>
+  <kbd>淺色／深色</kbd>
   <kbd>Apache-2.0</kbd>
 </p>
 
 ## 🧭 目錄
 
 - [功能](#功能)
-- [Quick Start](#quick-start)
-- [React Example](#react-example)
-- [UI Details](#ui-功能細節)
+- [快速開始](#quick-start)
+- [React 範例](#react-example)
+- [介面細節](#ui-功能細節)
 - [Mapbox](#mapbox)
-- [Accessibility](#accessibility)
-- [Responsive Checks](#responsive-checks)
-- [Troubleshooting](#troubleshooting)
-- [FAQ](#faq)
-- [License](#license)
+- [無障礙設計](#accessibility)
+- [回應式檢查](#responsive-checks)
+- [疑難排解](#troubleshooting)
+- [常見問題](#faq)
+- [授權條款](#license)
 
-> **可選的 transit viewport：clustering、theme、pan、zoom 與 detail sheet。核心功能不依賴此 UI。**
+> **可選的交通視窗：聚合、主題、平移、縮放與詳情面板。核心功能不依賴此介面。**
+
+<a id="功能"></a>
 
 ## ✨ 功能
 
-| Capability | Description |
+| 能力 | 說明 |
 | --- | --- |
-| Station clustering | Zoom-aware deterministic grouping |
-| Pointer pan | Drag the map surface |
-| Zoom controls | In、out、reset |
-| Theme | Light／dark tokens |
-| Detail sheet | Stop code、name、route chips |
-| Mapbox adapter | Host-injected SDK and style |
+| 站點聚合 | 感知縮放的確定性分組 |
+| 指標平移 | 拖曳地圖表面 |
+| 縮放控制 | 放大、縮小、重設 |
+| 主題 | 淺色／深色權杖 |
+| 詳情面板 | 站點代碼、名稱、路線標籤 |
+| Mapbox 轉接器 | 宿主注入 SDK 與樣式 |
 
-## 🚀 Quick Start
+<a id="quick-start"></a>
+
+## 🚀 快速開始
 
 ```powershell
 npm run build -w @onedirect/map-viewport-ui
 npm run test -w @onedirect/map-viewport-ui
 ```
 
-## ⚛️ React Example
+<a id="react-example"></a>
+
+## ⚛️ React 範例
 
 ```tsx
 import { MockDataProvider } from "@onedirect/data-fetcher-provider-layer";
@@ -67,49 +73,53 @@ export function Screen() {
 }
 ```
 
-## ⚙️ Pure Functions
+## ⚙️ 純函式
 
-| Export | Purpose |
+| 匯出 | 用途 |
 | --- | --- |
-| `calculateBounds` | Pad geographic bounds |
-| `projectCoordinate` | Convert coordinate to pixels |
-| `clusterMapPoints` | Create clusters |
-| `getMapThemeTokens` | Return theme colors |
+| `calculateBounds` | 擴張地理邊界 |
+| `projectCoordinate` | 將座標轉成像素 |
+| `clusterMapPoints` | 建立聚合 |
+| `getMapThemeTokens` | 回傳主題色彩 |
+
+<a id="mapbox"></a>
 
 ## 🔌 Mapbox
 
-`mountMapboxAdapter()` accepts SDK、container、token、light style、dark style。The default demo remains fully offline.
+`mountMapboxAdapter()` 接受 SDK、容器、權杖、淺色樣式、深色樣式。預設示範完全離線。
 
-## 🔌 Custom DataProvider
+## 🔌 自訂 DataProvider
 
-Override stop and LRT loading through a host provider. The package must not read environment secrets directly.
+透過宿主供應商覆寫站點與 LRT 載入。套件不可直接讀取環境秘密。
 
-## ✅ Tests
+## ✅ 測試
 
-- Projection inside viewport。
-- Low-zoom clustering。
-- High-zoom separation。
-- Distinct light／dark tokens。
+- 視窗內投影。
+- 低縮放聚合。
+- 高縮放分離。
+- 不同淺色／深色權杖。
 
-## 🔒 Security
+## 🔒 安全
 
-- No real tile endpoint or style URL。
-- No server secrets in `VITE_*` variables。
-- Mock station data remains fictional。
+- 無真實圖磚端點或樣式 URL。
+- `VITE_*` 變數內無伺服器秘密。
+- 模擬站點資料保持虛構。
 
-## 🤖 AI Collaboration
+## 🤖 AI 協作
 
-Read [AGENTS.md](./AGENTS.md).
+請閱讀 [AGENTS.md](./AGENTS.md)。
+
+<a id="ui-功能細節"></a>
 
 ## 🎨 UI 功能細節
 
-- Markers 使用固定尺寸，避免 cluster 轉單點時跳動。
-- Pan 與 button click 分開處理，避免 pointer capture 吞掉 marker click。
-- Theme 由 CSS variables 及 token object 控制。
-- Detail sheet 會量測高度，避免與 controls／legend 重疊。
-- Mobile viewport 避免水平 overflow。
+- 標記使用固定尺寸，避免聚合轉單點時跳動。
+- 平移與按鈕點擊分開處理，避免指標擷取吞掉標記點擊。
+- 主題由 CSS 變數及權杖物件控制。
+- 詳情面板會量測高度，避免與控制項／圖例重疊。
+- 行動視窗避免水平溢位。
 
-## 🧩 Component API
+## 🧩 元件 API
 
 ```tsx
 <MapViewport
@@ -119,7 +129,7 @@ Read [AGENTS.md](./AGENTS.md).
 />
 ```
 
-## 🔌 Mapbox Adapter Contract
+## 🔌 Mapbox 轉接器契約
 
 ```ts
 mountMapboxAdapter({
@@ -132,56 +142,66 @@ mountMapboxAdapter({
 });
 ```
 
-Adapter 只接受 host 提供的 SDK 及 config；package 不保存 secret 或 style URL。
+轉接器只接受宿主提供的 SDK 及設定；套件不保存秘密或樣式 URL。
 
-## ♿ Accessibility
+<a id="accessibility"></a>
 
-- Map buttons 有 `aria-label` 及 `title`。
-- Marker 使用 button semantics。
-- Disabled 或 selected state 不應只靠顏色。
-- Detail sheet 的 close button 必須可 keyboard 操作。
+## ♿ 無障礙設計
 
-## 📱 Responsive Checks
+- 地圖按鈕有 `aria-label` 及 `title`。
+- 標記使用按鈕語意。
+- 停用或選取狀態不應只靠顏色。
+- 詳情面板的關閉按鈕必須可用鍵盤操作。
 
-| Viewport | Verified |
+<a id="responsive-checks"></a>
+
+## 📱 回應式檢查
+
+| 視窗 | 已驗證 |
 | --- | ---: |
-| Desktop 1440×900 | Yes |
-| Mobile 390×844 | Yes |
-| Body horizontal overflow | 0 |
-| Marker clipping | 0 |
+| 桌面 1440×900 | 是 |
+| 行動裝置 390×844 | 是 |
+| 頁面水平溢位 | 0 |
+| 標記裁切 | 0 |
 
-## 🧯 Troubleshooting
+<a id="troubleshooting"></a>
 
-### Marker click 不開 detail sheet
+## 🧯 疑難排解
 
-確認 pointerdown 不會 capture button event。
+### 標記點擊不開啟詳情面板
+
+確認 `pointerdown` 不會擷取按鈕事件。
 
 ### 地圖空白
 
-Default mock viewport 不依賴 Mapbox；若使用 adapter，檢查 style 及 token injection。
+預設模擬視窗不依賴 Mapbox；若使用轉接器，檢查樣式及權杖注入。
 
-### Control 與 sheet 重疊
+### 控制項與面板重疊
 
-使用 measured sheet height 調整 controls bottom offset。
+使用量測到的面板高度調整控制項底部偏移。
 
-## ❓ FAQ
+<a id="faq"></a>
+
+## ❓ 常見問題
 
 ### 可否不使用 React？
 
-目前 package 是 React component；projection／clustering pure functions 仍可獨立使用。
+目前套件是 React 元件；投影／聚合純函式仍可獨立使用。
 
 ### 是否包含真實圖磚？
 
-不包含。Default demo 完全 offline。
+不包含。預設示範完全離線。
 
 ### 可否換成 MapLibre？
 
-可以，透過 adapter boundary 或以相同 data contracts 實作不同 viewport。
+可以，透過轉接器邊界或以相同資料契約實作不同視窗。
 
-## 📄 License
+<a id="license"></a>
 
-Apache-2.0. See [LICENSE](../../LICENSE).
+## 📄 授權條款
+
+Apache-2.0，詳見 [LICENSE](../../LICENSE)。
 
 ---
 
-<p align="center"><a href="#">Back to top</a></p>
+<p align="center"><a href="#">返回頂部</a></p>

@@ -1,7 +1,7 @@
 # 🚌 Bus ETA Engine
 
 <p align="center">
-  <img src="../assets/readme/bus-eta-banner.svg" alt="Bus ETA Engine banner" width="100%" />
+  <img src="../assets/readme/bus-eta-banner.png" alt="Bus ETA Engine banner" width="100%" />
 </p>
 
 <p align="right">

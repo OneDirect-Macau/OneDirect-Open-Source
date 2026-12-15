@@ -1,7 +1,7 @@
 # 🔌 Data Fetcher & Provider Layer
 
 <p align="center">
-  <img src="../assets/readme/provider-banner.svg" alt="Data Fetcher and Provider Layer banner" width="100%" />
+  <img src="../assets/readme/provider-banner.png" alt="Data Fetcher and Provider Layer banner" width="100%" />
 </p>
 
 <p align="right">

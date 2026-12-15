@@ -1,7 +1,7 @@
 # 📚 Other Modules
 
 <p align="center">
-  <img src="../assets/readme/other-banner.svg" alt="Auxiliary OneDirect modules banner" width="100%" />
+  <img src="../assets/readme/other-banner.png" alt="Auxiliary OneDirect modules banner" width="100%" />
 </p>
 
 <p align="right">
