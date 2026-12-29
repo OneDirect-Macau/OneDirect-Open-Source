@@ -1,4 +1,4 @@
-name: PR Build Check
+name: CI
 
 on:
   pull_request:
@@ -9,28 +9,55 @@ on:
       - synchronize
       - reopened
       - ready_for_review
+      - labeled
+      - unlabeled
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 concurrency:
-  group: pr-build-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  safety:
+    name: PR safety guard
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out pull request history
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Block repository-wide deletion and protected-path changes
+        env:
+          GUARD_PROFILE: open-source
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+        run: node .github/scripts/pr-safety-guard.mjs
+
   verify:
     name: Build, type-check, and test
-    if: github.event.pull_request.draft == false
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Check out pull request
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -41,25 +68,3 @@ jobs:
 
       - name: Run full verification
         run: npm run verify
-
-  approve:
-    name: Auto-approve verified same-repository PR
-    needs: verify
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - name: Approve pull request when token is configured
-        env:
-          GH_TOKEN: ${{ secrets.AUTO_APPROVE_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::notice title=Automatic approval not configured::Add the AUTO_APPROVE_TOKEN repository secret to enable automatic approval."
-            exit 0
-          fi
-          gh pr review "$PR_URL" --approve --body "All required build, type-check, and test checks passed."

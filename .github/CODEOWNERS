@@ -1,0 +1,7 @@
+# Every change needs a review from one of the two repository owners.
+* @RayCheung0512 @Eric0417
+
+# CI, release metadata, and policy changes are owned by the maintainers.
+/.github/ @RayCheung0512 @Eric0417
+/scripts/ @RayCheung0512 @Eric0417
+/schemas/ @RayCheung0512 @Eric0417
