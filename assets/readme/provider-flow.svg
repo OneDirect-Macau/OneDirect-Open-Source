@@ -18,7 +18,7 @@
     <text x="754" y="194" font-size="14" font-weight="500" fill="#506A78">defensive copies</text>
     <rect x="1072" y="120" width="276" height="130" rx="16" fill="#2578B8"/>
     <text x="1094" y="162" fill="#FFFFFF">Core Consumers</text>
-    <text x="1094" y="194" font-size="14" font-weight="500" fill="#D8EAF5">01 · 03 · 04</text>
+    <text x="1094" y="194" font-size="14" font-weight="500" fill="#D8EAF5">ETA · SEARCH · NAVIGATION</text>
   </g>
   <path d="M298 185 L392 185" stroke="#2578B8" stroke-width="4" marker-end="url(#a)"/>
   <path d="M638 185 L732 185" stroke="#2578B8" stroke-width="4" marker-end="url(#a)"/>

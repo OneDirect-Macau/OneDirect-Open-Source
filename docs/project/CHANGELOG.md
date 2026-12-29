@@ -24,6 +24,7 @@
 - Kotlin navigation maths (Haversine, urban detour, BPR, EWMA, walking, LRT ride, transfer protection, route scoring) and zone-aware journey timing.
 - Timetable expansion with after-midnight services, grace windows, deduplication, and bounded ordering.
 - Public source classification map separating safe reusable modules from private transports, data, credentials, commercial flows, and app shells.
+- Reorganized npm workspaces into `packages/core` and `packages/auxiliary`, removing numeric directory prefixes and updating workspace metadata, CI paths, documentation, and assets.
 
 ### Security
 

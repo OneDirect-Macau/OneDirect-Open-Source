@@ -6,7 +6,7 @@
 
 ## 繁體中文
 
-### 01 Bus ETA Engine
+### Bus ETA Engine
 
 ```ts
 import {
@@ -19,7 +19,7 @@ import {
 
 主要 output：`EtaSnapshot`、`EtaState`、`DirectionMatch`、`StopArrivalEstimate[]`。
 
-### 02 Data Fetcher & Provider Layer
+### Data Fetcher & Provider Layer
 
 ```ts
 import {
@@ -33,7 +33,7 @@ import {
 
 主要 exports：`DataProvider`、mock fixtures、cache、retry、fallback。
 
-### 03 Smart Transit Search Keyboard
+### Smart Transit Search Keyboard
 
 ```ts
 import {
@@ -46,7 +46,7 @@ import {
 
 主要 output：`SearchCandidate`、`SearchResult[]`、`KeyboardState`。
 
-### 04 Transit Navigation
+### Transit Navigation
 
 ```ts
 import {

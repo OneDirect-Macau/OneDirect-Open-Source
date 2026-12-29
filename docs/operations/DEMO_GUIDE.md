@@ -1,7 +1,7 @@
 # 🎬 Demo Guide
 
 <p align="right">
-  <a href="../README.md">Docs Index</a> · <a href="../../other-modules/demo-hub/">Demo Hub</a>
+  <a href="../README.md">Docs Index</a> · <a href="../../packages/auxiliary/demo-hub/">Demo Hub</a>
 </p>
 
 ## 繁體中文
@@ -14,7 +14,7 @@ npm run dev
 
 ### Animated walkthrough
 
-Demo 第一頁自動播放四段系統資料流，可以暫停及前後切換。動畫展示 Host request、`02` provider boundary、`01`／`03`／`04` engines 及 typed output。系統啟用 reduced motion 時會預設暫停。
+Demo 第一頁自動播放四段系統資料流，可以暫停及前後切換。動畫展示 Host request、`data-fetcher-provider-layer` provider boundary、`bus-eta-engine`／`smart-transit-search-keyboard`／`transit-navigation` engines 及 typed output。系統啟用 reduced motion 時會預設暫停。
 
 詳細內容見 [Operating Flow](../architecture/OPERATING_FLOW.md)。
 

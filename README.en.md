@@ -6,7 +6,7 @@
 
 <p><kbd>TypeScript</kbd> <kbd>Provider First</kbd> <kbd>Mock Data</kbd> <kbd>Function First</kbd> <kbd>Apache-2.0</kbd></p>
 
-> **Four focused transit engines as independent packages, with all auxiliary features grouped under `other-modules`.**
+> **Core engines live under `packages/core` and auxiliary features under `packages/auxiliary`; folder names describe ownership without numeric prefixes.**
 >
 > OneDirect is a sanitized open-source transit toolkit. It builds, tests, and runs entirely on fictional mock data without real endpoints, tokens, or third-party backends.
 
@@ -21,7 +21,7 @@
 | Default data source | Offline fictional fixtures |
 | Workspaces | 7 |
 | Unit tests | 55 workspace + 131 Kotlin kit passing |
-| Security scan | 215 files passing |
+| Security scan | 217 files passing |
 | Last verified | 2026-12-29 |
 
 ## 🧭 Contents
@@ -76,16 +76,16 @@ Transit applications often mix ETA logic, search behavior, navigation, and data 
 
 | Module | Responsibility | Main Output | Documentation |
 | --- | --- | --- | --- |
-| **01 Bus ETA Engine** | ETA state, arrival estimation, direction matching | `EtaState`, `StopArrivalEstimate[]` | [English](./01-bus-eta-engine/README.en.md) · [繁體中文](./01-bus-eta-engine/README.md) |
-| **02 Data Fetcher & Provider Layer** | Contracts, mock data, cache, retry, fallback | `DataProvider` | [English](./02-data-fetcher-provider-layer/README.en.md) · [繁體中文](./02-data-fetcher-provider-layer/README.md) |
-| **03 Smart Transit Search Keyboard** | Route/stop search, ranking, completions, key state | `SearchResult[]`, `KeyboardState` | [English](./03-smart-transit-search-keyboard/README.en.md) · [繁體中文](./03-smart-transit-search-keyboard/README.md) |
-| **04 Transit Navigation** | Direct/transfer journeys and legs | `JourneyOption[]` | [English](./04-transit-navigation/README.en.md) · [繁體中文](./04-transit-navigation/README.md) |
+| **Bus ETA Engine** | ETA state, arrival estimation, direction matching | `EtaState`, `StopArrivalEstimate[]` | [English](./packages/core/bus-eta-engine/README.en.md) · [繁體中文](./packages/core/bus-eta-engine/README.md) |
+| **Data Fetcher & Provider Layer** | Contracts, mock data, cache, retry, fallback | `DataProvider` | [English](./packages/core/data-fetcher-provider-layer/README.en.md) · [繁體中文](./packages/core/data-fetcher-provider-layer/README.md) |
+| **Smart Transit Search Keyboard** | Route/stop search, ranking, completions, key state | `SearchResult[]`, `KeyboardState` | [English](./packages/core/smart-transit-search-keyboard/README.en.md) · [繁體中文](./packages/core/smart-transit-search-keyboard/README.md) |
+| **Transit Navigation** | Direct/transfer journeys and legs | `JourneyOption[]` | [English](./packages/core/transit-navigation/README.en.md) · [繁體中文](./packages/core/transit-navigation/README.md) |
 
-### Other Modules
+### Auxiliary Packages
 
-- [Geofencing Engine](./other-modules/geofencing-engine/README.en.md)
-- [Map Viewport UI](./other-modules/map-viewport-ui/README.en.md)
-- [Demo Hub](./other-modules/demo-hub/)
+- [Geofencing Engine](./packages/auxiliary/geofencing-engine/README.en.md)
+- [Map Viewport UI](./packages/auxiliary/map-viewport-ui/README.en.md)
+- [Demo Hub](./packages/auxiliary/demo-hub/)
 
 <a id="demo"></a>
 
@@ -137,23 +137,23 @@ The demo is available at `localhost:4173` and requires no `.env` file or externa
 
 ```mermaid
 flowchart LR
-    A["Host Backend or Mock JSON"] --> B["02 Provider Layer"]
-    B --> C["01 Bus ETA"]
-    B --> D["03 Smart Search"]
-    B --> E["04 Navigation"]
+    A["Host Backend or Mock JSON"] --> B["Provider Layer"]
+    B --> C["Bus ETA"]
+    B --> D["Smart Search"]
+    B --> E["Transit Navigation"]
     C --> F["Typed Outputs"]
     D --> F
     E --> F
     F --> G["demo-hub"]
 ```
 
-The four-stage animation lives in the [Demo Hub](./other-modules/demo-hub/#how-it-works). See [Operating Flow](./docs/architecture/OPERATING_FLOW.md) for the full request lifecycle and estimate parameters.
+The four-stage animation lives in the [Demo Hub](./packages/auxiliary/demo-hub/#how-it-works). See [Operating Flow](./docs/architecture/OPERATING_FLOW.md) for the full request lifecycle and estimate parameters.
 
 | Boundary | Rule |
 | --- | --- |
-| Shared contracts | Only `02` provides them |
-| Core isolation | `01`, `03`, and `04` never import each other |
-| Auxiliary isolation | `other-modules` cannot become a core dependency |
+| Shared contracts | Only `data-fetcher-provider-layer` provides them |
+| Core isolation | `bus-eta-engine`, `smart-transit-search-keyboard`, and `transit-navigation` never import each other |
+| Auxiliary isolation | `packages/auxiliary` cannot become a core dependency |
 | Network | Only a host-owned provider performs it |
 | UI | Renders typed results and captures input |
 
@@ -226,7 +226,7 @@ $$T_{\mathrm{segment}} = \frac{L}{v_0 / \left[1+\alpha(q/C)^\beta\right]} + N_{\
 
 $$J_{\mathrm{route}} = w_1T_{\mathrm{total}} + w_2T_{\mathrm{walk}} + w_3N_{\mathrm{transfers}} + w_4\sigma_{\mathrm{ETA}}$$
 
-See the [Transit Navigation README](./04-transit-navigation/README.en.md#-mathematical-model) for every parameter, time breakdown, and the Macau peak-hour profile.
+See the [Transit Navigation README](./packages/core/transit-navigation/README.en.md#-mathematical-model) for every parameter, time breakdown, and the Macau peak-hour profile.
 
 ### Provider Wrappers
 
@@ -317,11 +317,16 @@ Current baseline: 7 workspaces, 6 test packages, 55 workspace tests, 131 Kotlin 
 
 ```text
 open-source/
-├── 01-bus-eta-engine/
-├── 02-data-fetcher-provider-layer/
-├── 03-smart-transit-search-keyboard/
-├── 04-transit-navigation/
-├── other-modules/
+├── packages/
+│   ├── core/
+│   │   ├── bus-eta-engine/
+│   │   ├── data-fetcher-provider-layer/
+│   │   ├── smart-transit-search-keyboard/
+│   │   └── transit-navigation/
+│   └── auxiliary/
+│       ├── geofencing-engine/
+│       ├── map-viewport-ui/
+│       └── demo-hub/
 ├── kit-core/
 │   └── src/main/kotlin/io/onedirect/kit/
 │       ├── catalog/
@@ -369,6 +374,7 @@ Full index: [docs/README.md](./docs/README.md)
 | [Operating Flow](./docs/architecture/OPERATING_FLOW.md) | Animated walkthrough, engine responsibilities, and deterministic estimates |
 | [Module Boundaries](./docs/architecture/MODULE_BOUNDARIES.md) | Ownership and dependencies |
 | [Public Source Classification](./docs/architecture/PUBLIC_CLASSIFICATION.md) | Safe reusable categories, exclusions, and sync checklist |
+| [Package Classification](./packages/README.en.md) | Core and auxiliary npm workspaces, naming rules |
 | [API Reference](./docs/reference/API_REFERENCE.md) | Public APIs |
 | [Settings UI Guidelines](./docs/reference/SETTINGS_UI_GUIDELINES.md) | Shared settings hierarchy, component rhythm, accessibility, and public boundaries |
 | [Kotlin Transit Kit Core](./kit-core/README.en.md) | Pure JVM ETA, map, motion, navigation, timetable, and catalog logic |

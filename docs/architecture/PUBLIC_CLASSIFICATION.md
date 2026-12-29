@@ -12,11 +12,11 @@
 
 | 分類 | 放進哪裡 | 可公開內容 |
 | --- | --- | --- |
-| 巴士 ETA、方向配對、到站估算 | `01-bus-eta-engine`；Kotlin 放 `kit-core/.../eta` | 解析器、狀態機、估算、測試 |
-| 共用契約、模擬、快取、重試、備援 | `02-data-fetcher-provider-layer` | 類型契約、包裝器、虛構 fixtures |
-| 搜尋、排序、補全、鍵盤 | `03-smart-transit-search-keyboard` | 正規化、排序、鍵盤模型 |
-| 路網、行程、轉乘、導航數學 | `04-transit-navigation`；Kotlin 放 `kit-core/.../navigation` | 純演算法、費用分解、測試 |
-| 地理圍欄、可選地圖工具、示範 | `other-modules` | 距離、聚合、主題、整合示範 |
+| 巴士 ETA、方向配對、到站估算 | `packages/core/bus-eta-engine`；Kotlin 放 `kit-core/.../eta` | 解析器、狀態機、估算、測試 |
+| 共用契約、模擬、快取、重試、備援 | `packages/core/data-fetcher-provider-layer` | 類型契約、包裝器、虛構 fixtures |
+| 搜尋、排序、補全、鍵盤 | `packages/core/smart-transit-search-keyboard` | 正規化、排序、鍵盤模型 |
+| 路網、行程、轉乘、導航數學 | `packages/core/transit-navigation`；Kotlin 放 `kit-core/.../navigation` | 純演算法、費用分解、測試 |
+| 地理圍欄、可選地圖工具、示範 | `packages/auxiliary` | 距離、聚合、主題、整合示範 |
 | Android 可重用純 Kotlin 邏輯 | `kit-core` 的 `catalog`、`cluster`、`eta`、`geo`、`map`、`motion`、`navigation`、`schedule`、`visual` | 無 Android／SDK 依賴、可注入時鐘及資料 |
 | Compose 通用呈現 | `kit-compose` | 無產品文案、無網絡、無憑證的元件 |
 | 契約與虛構樣本 | `schemas`、`samples` | 虛構資料、結構驗證 |
@@ -53,11 +53,11 @@ Every sync from a private product into this public repository must classify each
 
 | Category | Destination | Public content |
 | --- | --- | --- |
-| Bus ETA, direction matching, arrival estimation | `01-bus-eta-engine`; Kotlin in `kit-core/.../eta` | Parsers, state machines, estimators, tests |
-| Shared contracts, mocks, cache, retry, fallback | `02-data-fetcher-provider-layer` | Typed contracts, wrappers, fictional fixtures |
-| Search, ranking, completion, keyboard | `03-smart-transit-search-keyboard` | Normalisation, ranking, keyboard model |
-| Network, journeys, transfers, routing maths | `04-transit-navigation`; Kotlin in `kit-core/.../navigation` | Pure algorithms, score breakdown, tests |
-| Geofencing, optional map helpers, demo | `other-modules` | Distance, clustering, theme, integration demo |
+| Bus ETA, direction matching, arrival estimation | `packages/core/bus-eta-engine`; Kotlin in `kit-core/.../eta` | Parsers, state machines, estimators, tests |
+| Shared contracts, mocks, cache, retry, fallback | `packages/core/data-fetcher-provider-layer` | Typed contracts, wrappers, fictional fixtures |
+| Search, ranking, completion, keyboard | `packages/core/smart-transit-search-keyboard` | Normalisation, ranking, keyboard model |
+| Network, journeys, transfers, routing maths | `packages/core/transit-navigation`; Kotlin in `kit-core/.../navigation` | Pure algorithms, score breakdown, tests |
+| Geofencing, optional map helpers, demo | `packages/auxiliary` | Distance, clustering, theme, integration demo |
 | Reusable pure Kotlin logic for Android | `kit-core` packages `catalog`, `cluster`, `eta`, `geo`, `map`, `motion`, `navigation`, `schedule`, `visual` | No Android/SDK dependency; injectable clocks and data |
 | Generic Compose presentation | `kit-compose` | Components with no product copy, networking or credentials |
 | Contracts and fictional samples | `schemas`, `samples` | Fictional data and structural validation |

@@ -24,6 +24,7 @@
 | [運作流程](./architecture/OPERATING_FLOW.md) | 四段動畫、請求生命週期、引擎職責及估算參數 |
 | [模組邊界](./architecture/MODULE_BOUNDARIES.md) | 核心依賴方向、擁有權及擴充規則 |
 | [公開來源分類](./architecture/PUBLIC_CLASSIFICATION.md) | 私人技術可公開範圍、module 去向及排除清單 |
+| [Package 分類](../packages/README.md) | Core／Auxiliary npm workspaces 及命名規則 |
 
 ### 參考
 
