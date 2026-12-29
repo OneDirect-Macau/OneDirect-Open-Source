@@ -20,9 +20,9 @@
 | Language | TypeScript strict mode |
 | Default data source | Offline fictional fixtures |
 | Workspaces | 7 |
-| Unit tests | 55 passing |
-| Security scan | 152 files passing |
-| Last verified | 2026-11-21 |
+| Unit tests | 55 workspace + 131 Kotlin kit passing |
+| Security scan | 215 files passing |
+| Last verified | 2026-12-29 |
 
 ## 🧭 Contents
 
@@ -272,6 +272,8 @@ All defaults work without external services. Secret values must remain outside t
 | Direct and one-transfer navigation | Complete |
 | Traffic-aware ETA and multi-objective navigation ranking | Complete |
 | Optional map viewport | Complete |
+| Kotlin ETA freshness, arrival holds, and polling policy | Complete |
+| Kotlin navigation maths, timetable train motion, and public catalog | Complete |
 | Bilingual module documentation | Complete |
 | Standalone package CI | Planned |
 | Multi-transfer routing | Planned |
@@ -305,8 +307,9 @@ See [SECURITY.md](./SECURITY.md).
 | `npm test` | Run unit tests |
 | `npm run sanitize` | Scan for sensitive data |
 | `npm run verify` | Sanitize, build, and test |
+| `./gradlew :kit-core:test :kit-compose:testDebugUnitTest` | Run Kotlin transit kit tests |
 
-Current baseline: 7 workspaces, 6 test packages, 55 unit tests, zero warnings, and zero known dependency vulnerabilities.
+Current baseline: 7 workspaces, 6 test packages, 55 workspace tests, 131 Kotlin kit tests, zero warnings, and zero known dependency vulnerabilities.
 
 <a id="structure"></a>
 
@@ -319,11 +322,28 @@ open-source/
 ├── 03-smart-transit-search-keyboard/
 ├── 04-transit-navigation/
 ├── other-modules/
+├── kit-core/
+│   └── src/main/kotlin/io/onedirect/kit/
+│       ├── catalog/
+│       ├── cluster/
+│       ├── eta/
+│       ├── geo/
+│       ├── map/
+│       ├── motion/
+│       ├── navigation/
+│       ├── schedule/
+│       └── visual/
+├── kit-compose/
+├── docs/
+├── schemas/
+├── samples/
 ├── assets/readme/
 ├── scripts/
 ├── AGENTS.md
 ├── LICENSE
 ├── SECURITY.md
+├── build.gradle.kts
+├── settings.gradle.kts
 └── package.json
 ```
 
@@ -348,7 +368,11 @@ Full index: [docs/README.md](./docs/README.md)
 | [Architecture](./docs/architecture/ARCHITECTURE.md) | System context and data flow |
 | [Operating Flow](./docs/architecture/OPERATING_FLOW.md) | Animated walkthrough, engine responsibilities, and deterministic estimates |
 | [Module Boundaries](./docs/architecture/MODULE_BOUNDARIES.md) | Ownership and dependencies |
+| [Public Source Classification](./docs/architecture/PUBLIC_CLASSIFICATION.md) | Safe reusable categories, exclusions, and sync checklist |
 | [API Reference](./docs/reference/API_REFERENCE.md) | Public APIs |
+| [Settings UI Guidelines](./docs/reference/SETTINGS_UI_GUIDELINES.md) | Shared settings hierarchy, component rhythm, accessibility, and public boundaries |
+| [Kotlin Transit Kit Core](./kit-core/README.en.md) | Pure JVM ETA, map, motion, navigation, timetable, and catalog logic |
+| [Kotlin Compose Kit](./kit-compose/README.en.md) | Optional Compose animation and signal components |
 | [Environment](./docs/reference/ENVIRONMENT.md) | Environment variables |
 | [Compatibility](./docs/reference/COMPATIBILITY.md) | Runtime support |
 

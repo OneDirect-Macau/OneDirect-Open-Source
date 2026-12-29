@@ -13,6 +13,8 @@
 | 03 Search | Query、ranking、completion、keypad state | Network、ETA、journey routing |
 | 04 Navigation | Network、journey、legs、geometry preparation | Provider auth、search UI |
 | other-modules | Auxiliary utilities、UI、demo | Core upstream dependency |
+| kit-core | Pure Kotlin/JVM ETA、map、motion、navigation、schedule、catalog logic | Network I/O、credentials、Android／Compose／map-SDK types |
+| kit-compose | Optional reusable Compose presentation | Product screens、provider clients、authentication、location tracking |
 
 ### Allowed imports
 
@@ -22,6 +24,7 @@
 04 → 02
 other → 02
 demo → 01, 02, 03, 04
+kit-compose → kit-core
 ```
 
 ### Forbidden imports
@@ -31,6 +34,8 @@ demo → 01, 02, 03, 04
 01 → 04
 02 → 01 / 03 / 04
 other → core reverse dependency from core
+kit-core → kit-compose
+kit-compose → network / provider / Android app shell
 ```
 
 ### Adding a module
@@ -44,6 +49,6 @@ other → core reverse dependency from core
 
 ## 🇬🇧 English
 
-Each module has one responsibility and one public boundary. Core modules depend only on the provider layer, while the demo may compose all four cores.
+Each module has one responsibility and one public boundary. Core TypeScript modules depend only on the provider layer, while the demo may compose all four cores. `kit-core` remains pure Kotlin/JVM, and `kit-compose` is an optional downstream presentation layer. Private app shells, transports, credentials, operational data, and commercial flows remain outside both public trees.
 
 Before adding a module, define its responsibility, decide whether it needs the provider contract, add deterministic tests and fixtures, provide bilingual documentation, and register it in the root verification flow.

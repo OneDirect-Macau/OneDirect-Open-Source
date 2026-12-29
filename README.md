@@ -24,9 +24,9 @@
 | 語言 | TypeScript 嚴格模式 |
 | 預設資料來源 | 離線虛構測試資料 |
 | 工作區 | 7 |
-| 單元測試 | 55 項通過 |
-| 安全掃描 | 152 個檔案通過 |
-| 上次驗證 | 2026-11-21 |
+| 單元測試 | 55 項 workspace + 131 項 Kotlin kit 通過 |
+| 安全掃描 | 215 個檔案通過 |
+| 上次驗證 | 2026-12-29 |
 
 ## 🧭 目錄
 
@@ -305,6 +305,8 @@ import {
 | 直達與單次轉乘導航 | 完成 |
 | 交通感知 ETA 與多目標導航排序 | 完成 |
 | 可選地圖視窗 | 完成 |
+| Kotlin ETA 新鮮度、到站 hold 與輪詢政策 | 完成 |
+| Kotlin 導航數學、時刻表列車運動與交通目錄 | 完成 |
 | 雙語模組文件 | 完成 |
 | 獨立套件 CI | 已規劃 |
 | 多次轉乘路徑規劃 | 已規劃 |
@@ -340,11 +342,13 @@ npm run sanitize
 | `npm test` | 只執行單元測試 |
 | `npm run sanitize` | 敏感資料掃描 |
 | `npm run verify` | 敏感資料掃描 + 建置 + 測試 |
+| `./gradlew :kit-core:test :kit-compose:testDebugUnitTest` | Kotlin transit kit 測試 |
 
 目前基準：
 
 - 6 個測試套件。
 - 55 個單元測試。
+- 131 個 Kotlin kit 測試。
 - 0 個建置警告。
 - 0 個已知相依套件漏洞。
 
@@ -362,11 +366,28 @@ open-source/
 │   ├── geofencing-engine/
 │   ├── map-viewport-ui/
 │   └── demo-hub/
+├── kit-core/
+│   └── src/main/kotlin/io/onedirect/kit/
+│       ├── catalog/
+│       ├── cluster/
+│       ├── eta/
+│       ├── geo/
+│       ├── map/
+│       ├── motion/
+│       ├── navigation/
+│       ├── schedule/
+│       └── visual/
+├── kit-compose/
+├── docs/
+├── schemas/
+├── samples/
 ├── assets/readme/
 ├── scripts/
 ├── AGENTS.md
 ├── LICENSE
 ├── SECURITY.md
+├── build.gradle.kts
+├── settings.gradle.kts
 └── package.json
 ```
 
@@ -391,7 +412,11 @@ open-source/
 | [架構](./docs/architecture/ARCHITECTURE.md) | 系統、資料流及元件互動 |
 | [運作流程](./docs/architecture/OPERATING_FLOW.md) | 動畫導覽、引擎職責及確定性估算 |
 | [模組邊界](./docs/architecture/MODULE_BOUNDARIES.md) | 擁有權與相依規則 |
+| [公開來源分類](./docs/architecture/PUBLIC_CLASSIFICATION.md) | 可公開技術分流、排除資料及同步檢查清單 |
 | [API 參考](./docs/reference/API_REFERENCE.md) | 公開套件 API |
+| [設定介面規範](./docs/reference/SETTINGS_UI_GUIDELINES.md) | 通用設定階層、元件規範、無障礙及公開邊界 |
+| [Kotlin Transit Kit Core](./kit-core/README.md) | 純 JVM ETA、地圖、運動、導航、時刻表與目錄邏輯 |
+| [Kotlin Compose Kit](./kit-compose/README.md) | 可選 Compose 動畫及訊號元件 |
 | [環境](./docs/reference/ENVIRONMENT.md) | 環境變數 |
 | [相容性](./docs/reference/COMPATIBILITY.md) | 執行環境與版本支援 |
 

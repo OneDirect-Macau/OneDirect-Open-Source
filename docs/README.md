@@ -23,12 +23,16 @@
 | [架構](./architecture/ARCHITECTURE.md) | 系統脈絡、資料流及模組組合 |
 | [運作流程](./architecture/OPERATING_FLOW.md) | 四段動畫、請求生命週期、引擎職責及估算參數 |
 | [模組邊界](./architecture/MODULE_BOUNDARIES.md) | 核心依賴方向、擁有權及擴充規則 |
+| [公開來源分類](./architecture/PUBLIC_CLASSIFICATION.md) | 私人技術可公開範圍、module 去向及排除清單 |
 
 ### 參考
 
 | 文件 | 說明 |
 | --- | --- |
 | [API 參考](./reference/API_REFERENCE.md) | 四個核心套件的匯出介面與範例 |
+| [設定介面規範](./reference/SETTINGS_UI_GUIDELINES.md) | 通用設定階層、元件節奏、主題、無障礙與公開邊界 |
+| [Kotlin Transit Kit Core](../kit-core/README.md) | 純 JVM ETA、地圖、運動、導航、時刻表及目錄邏輯 |
+| [Kotlin Compose Kit](../kit-compose/README.md) | 可選 ETA 動畫及訊號弧元件 |
 | [環境設定](./reference/ENVIRONMENT.md) | `.env.example` 變數及秘密處理 |
 | [相容性](./reference/COMPATIBILITY.md) | 執行環境、瀏覽器、ESM 及版本相容性 |
 

@@ -3,23 +3,59 @@ import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
-const ignoredDirectories = new Set([".git", ".test-dist", "node_modules", "dist"]);
+const ignoredDirectories = new Set([
+  ".git",
+  ".gradle",
+  ".test-dist",
+  "build",
+  "node_modules",
+  "dist",
+]);
 const ignoredFiles = new Set(["package-lock.json", "pnpm-lock.yaml", "yarn.lock"]);
 const allowedExtensions = new Set([
+  ".conf",
   ".css",
   ".example",
   ".html",
+  ".java",
   ".js",
   ".json",
+  ".kt",
+  ".kts",
   ".md",
   ".mjs",
   ".plist",
+  ".properties",
+  ".ps1",
+  ".py",
+  ".sh",
   ".sql",
   ".svg",
+  ".swift",
+  ".toml",
   ".ts",
   ".tsx",
+  ".txt",
+  ".xml",
   ".yaml",
   ".yml",
+]);
+const forbiddenFileNames = new Set([
+  "google-services.json",
+  "GoogleService-Info.plist",
+  "local.properties",
+]);
+const forbiddenFileExtensions = new Set([
+  ".aab",
+  ".apk",
+  ".ipa",
+  ".jks",
+  ".key",
+  ".keystore",
+  ".mobileprovision",
+  ".p12",
+  ".pem",
+  ".pfx",
 ]);
 const approvedCommunityUrls = [
   "https://whatsapp.com/channel/0029VbE05XjDp2QCXyMP3Y04",
@@ -52,13 +88,48 @@ const checks = [
   },
   {
     type: "non-empty secret assignment",
-    pattern: /^[ \t]*(?:MAPBOX_ACCESS_TOKEN|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_ANON_KEY|VITE_MAPBOX_ACCESS_TOKEN|VITE_SUPABASE_ANON_KEY)[ \t]*=[ \t]*\S+/gmu,
+    pattern: /^[ \t]*(?:ADMIN_PASSWORD|ADMIN_TOKEN|API_KEY|API_SECRET|CLIENT_SECRET|DATABASE_URL|JWT_SECRET|MAPBOX_ACCESS_TOKEN|MAPBOX_SECRET_ACCESS_TOKEN|REDIS_URL|SENTRY_DSN|STRIPE_SECRET_KEY|SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_URL|VITE_MAPBOX_ACCESS_TOKEN|VITE_SUPABASE_ANON_KEY)[ \t]*=[ \t]*\S+/dimu,
+  },
+  {
+    type: "hard-coded credential literal",
+    pattern: /(?<![a-z0-9_-])(?:api[_-]?key|api[_-]?secret|client[_-]?secret|access[_-]?token|refresh[_-]?token|secret[_-]?key|service[_-]?role[_-]?key)[ \t]*[:=][ \t]*["'][^"'\s]{8,}["']/giu,
+  },
+  {
+    type: "private key block",
+    pattern: /-----BEGIN (?:DSA |EC |OPENSSH |RSA )?PRIVATE KEY-----/gu,
   },
   {
     type: "anti-bot or credential header logic",
     pattern: /(?:user-agent\s*[:=]|set-cookie|authorization\s*:\s*bearer)/giu,
   },
+  {
+    type: "credential transport header",
+    pattern: /(?:^|[\s"'`])(?:api-key|x-api-key|x-auth-token|x-client-secret|x-signature|proxy-authorization)\s*[:=]/dimu,
+  },
+  {
+    type: "commercial checkout logic",
+    pattern: /(?:^|[^a-z0-9])(?:billing(?:client)?|acknowledgepurchase|consumepurchase|queryproductdetails|productdetails|product[_-]?id|sku(?:details|id)?|donate|donation|donor|sponsor(?:ship)?|捐款|捐贈|付費|收費|贊助|金額級距|licen[cs]e tester)(?=$|[^a-z0-9])/giu,
+  },
+  {
+    type: "local absolute path",
+    pattern: /(?:[A-Za-z]:\\|(?<![\w])[/](?:Users|home|workspace|private|var|tmp)[/])/gu,
+  },
 ];
+
+export function findSensitivePathFinding(relative) {
+  const normalized = relative.replaceAll("\\", "/");
+  const baseName = path.posix.basename(normalized);
+  const extension = path.posix.extname(baseName).toLowerCase();
+  if (
+    forbiddenFileNames.has(baseName) ||
+    forbiddenFileExtensions.has(extension) ||
+    (baseName === ".env" ||
+      (baseName.startsWith(".env.") && baseName !== ".env.example"))
+  ) {
+    return `${normalized}: forbidden secret-bearing file`;
+  }
+  return null;
+}
 
 export function stripAllowedIdentifiers(content) {
   return content.replace(
@@ -103,7 +174,13 @@ async function collectFiles(directory) {
       continue;
     }
     if (ignoredFiles.has(entry.name)) continue;
-    if (!allowedExtensions.has(path.extname(entry.name))) continue;
+    const extension = path.extname(entry.name).toLowerCase();
+    const secretBearingName =
+      forbiddenFileNames.has(entry.name) ||
+      forbiddenFileExtensions.has(extension) ||
+      entry.name === ".env" ||
+      (entry.name.startsWith(".env.") && entry.name !== ".env.example");
+    if (!secretBearingName && !allowedExtensions.has(extension)) continue;
     files.push(absolute);
   }
 
@@ -119,6 +196,11 @@ async function main() {
   for (const file of files) {
     if (file === scannerPath) continue;
     const relative = path.relative(root, file);
+    const sensitivePathFinding = findSensitivePathFinding(relative);
+    if (sensitivePathFinding) {
+      findings.push(sensitivePathFinding);
+      continue;
+    }
     const content = await readFile(file, "utf8");
     findings.push(...findSanitizationFindings(relative, content));
   }

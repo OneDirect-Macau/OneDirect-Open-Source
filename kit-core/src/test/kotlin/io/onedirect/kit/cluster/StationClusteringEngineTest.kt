@@ -262,4 +262,69 @@ class StationClusteringEngineTest {
 
         assertEquals(listOf("clear"), covered.map { it.item })
     }
+
+    @Test
+    fun `screen distance clusters cap each local group without transitive growth`() {
+        val stations = (0 until 9).map { index ->
+            ProjectedStation(index, ScreenPoint(index * 8.0, 0.0))
+        }
+
+        val clusters = StationClusteringEngine.clusterByScreenDistance(
+            stations = stations,
+            thresholdPx = 40.0,
+            maxClusterSize = 3,
+        )
+
+        assertEquals(listOf(3, 3, 3), clusters.map { it.items.size })
+        assertEquals(
+            (0 until 9).toList(),
+            clusters.flatMap { it.items }.sorted(),
+        )
+        assertTrue(clusters.all { it.items.size <= 3 })
+    }
+
+    @Test
+    fun `viewport planner forwards cluster cap and opens markers at zoom threshold`() {
+        data class Stop(val id: String, val coordinate: GeoCoordinate)
+
+        val center = GeoCoordinate(12.0, 20.0)
+        val stops = (0 until 6).map { index ->
+            Stop(
+                id = "s$index",
+                coordinate = center.copy(
+                    longitude = center.longitude + index * 0.00003,
+                ),
+            )
+        }
+        val planner = StationViewportPlanner(stops, Stop::coordinate)
+        val viewport = ScreenViewport(1000.0, 800.0)
+        val policy = ClusterZoomPolicy()
+
+        val clustered = planner.plan(
+            camera = MarkerCameraSnapshot(center, zoom = 14.0),
+            viewport = viewport,
+            clusterThresholdPx = policy.radiusAt(14.0),
+            maxClusterSize = policy.maxClusterSize,
+        )
+        assertEquals(listOf(3, 3), clustered.clusters.map { it.items.size })
+
+        val opened = planner.plan(
+            camera = MarkerCameraSnapshot(center, zoom = 15.0),
+            viewport = viewport,
+            clusterThresholdPx = policy.radiusAt(15.0),
+            maxClusterSize = policy.maxClusterSize,
+        )
+        assertEquals(List(6) { 1 }, opened.clusters.map { it.items.size })
+    }
+
+    @Test
+    fun `default zoom policy opens markers at fifteen and caps clusters at three`() {
+        val policy = ClusterZoomPolicy()
+
+        assertEquals(42.0, policy.radiusAt(13.6), 0.0)
+        assertEquals(42.0, policy.radiusAt(14.99), 0.0)
+        assertEquals(0.0, policy.radiusAt(15.0), 0.0)
+        assertEquals(0.0, policy.radiusAt(Double.NaN), 0.0)
+        assertEquals(3, policy.maxClusterSize)
+    }
 }
