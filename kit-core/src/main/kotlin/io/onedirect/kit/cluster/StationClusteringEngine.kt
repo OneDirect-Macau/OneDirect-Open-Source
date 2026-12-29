@@ -9,6 +9,7 @@ object StationClusteringEngine {
     fun <T> clusterByScreenDistance(
         stations: List<ProjectedStation<T>>,
         thresholdPx: Double,
+        maxClusterSize: Int = Int.MAX_VALUE,
     ): List<StationCluster<T>> {
         if (stations.isEmpty()) return emptyList()
         if (thresholdPx <= 0.0) {
@@ -22,6 +23,7 @@ object StationClusteringEngine {
         }
 
         val thresholdSquared = thresholdPx * thresholdPx
+        val clusterLimit = maxClusterSize.coerceAtLeast(1)
         val unassigned = stations.indices.toMutableSet()
         val result = mutableListOf<StationCluster<T>>()
         while (unassigned.isNotEmpty()) {
@@ -37,10 +39,21 @@ object StationClusteringEngine {
                     seed = candidate
                 }
             }
-            val members = unassigned.filter { candidate ->
-                stations[seed].point.distanceSquaredTo(stations[candidate].point) <
-                    thresholdSquared
-            }
+            // Group a seed with its nearest direct neighbours only. Capping
+            // local cluster size prevents dense stop networks from chaining
+            // into one unreadably large cluster.
+            val selectedMembers = unassigned
+                .filter { candidate ->
+                    stations[seed].point.distanceSquaredTo(stations[candidate].point) <
+                        thresholdSquared
+                }
+                .sortedWith(
+                    compareBy<Int> { candidate ->
+                        stations[seed].point.distanceSquaredTo(stations[candidate].point)
+                    }.thenBy { it },
+                )
+                .take(clusterLimit)
+            val members = selectedMembers.sorted()
             unassigned.removeAll(members.toSet())
             val representative = stations[seed]
             result += StationCluster(
@@ -157,7 +170,10 @@ class StationViewportPlanner<T>(
     )
 
     private sealed interface ClusterRule {
-        data class ScreenDistance(val thresholdPx: Double) : ClusterRule
+        data class ScreenDistance(
+            val thresholdPx: Double,
+            val maxClusterSize: Int,
+        ) : ClusterRule
 
         data class MarkerCover(
             val stationSpec: MarkerCoverSpec,
@@ -192,10 +208,14 @@ class StationViewportPlanner<T>(
         camera: MarkerCameraSnapshot,
         viewport: ScreenViewport,
         clusterThresholdPx: Double,
+        maxClusterSize: Int = Int.MAX_VALUE,
     ): StationViewportPlan<T> = plan(
         camera = camera,
         viewport = viewport,
-        rule = ClusterRule.ScreenDistance(clusterThresholdPx),
+        rule = ClusterRule.ScreenDistance(
+            thresholdPx = clusterThresholdPx,
+            maxClusterSize = maxClusterSize.coerceAtLeast(1),
+        ),
     )
 
     fun planByMarkerOverlap(
@@ -241,7 +261,11 @@ class StationViewportPlanner<T>(
             }
         val clusters = when (rule) {
             is ClusterRule.ScreenDistance ->
-                StationClusteringEngine.clusterByScreenDistance(visible, rule.thresholdPx)
+                StationClusteringEngine.clusterByScreenDistance(
+                    stations = visible,
+                    thresholdPx = rule.thresholdPx,
+                    maxClusterSize = rule.maxClusterSize,
+                )
 
             is ClusterRule.MarkerCover ->
                 StationClusteringEngine.clusterByMarkerOverlap(

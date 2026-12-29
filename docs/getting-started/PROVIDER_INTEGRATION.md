@@ -1,7 +1,7 @@
 # 🔌 Provider Integration
 
 <p align="right">
-  <a href="../README.md">Docs Index</a> · <a href="../../02-data-fetcher-provider-layer/README.md">Provider README</a>
+  <a href="../README.md">Docs Index</a> · <a href="../../packages/core/data-fetcher-provider-layer/README.md">Provider README</a>
 </p>
 
 ## 繁體中文

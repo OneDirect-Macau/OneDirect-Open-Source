@@ -8,29 +8,33 @@
 
 | Module | Owns | Forbidden |
 | --- | --- | --- |
-| 01 Bus ETA | Parsing、state、arrival estimation、direction | HTTP、UI、search、navigation |
-| 02 Provider | Contracts、mock、cache、retry、fallback | ETA algorithms、map UI |
-| 03 Search | Query、ranking、completion、keypad state | Network、ETA、journey routing |
-| 04 Navigation | Network、journey、legs、geometry preparation | Provider auth、search UI |
-| other-modules | Auxiliary utilities、UI、demo | Core upstream dependency |
+| `packages/core/bus-eta-engine` | Parsing、state、arrival estimation、direction | HTTP、UI、search、navigation |
+| `packages/core/data-fetcher-provider-layer` | Contracts、mock、cache、retry、fallback | ETA algorithms、map UI |
+| `packages/core/smart-transit-search-keyboard` | Query、ranking、completion、keypad state | Network、ETA、journey routing |
+| `packages/core/transit-navigation` | Network、journey、legs、geometry preparation | Provider auth、search UI |
+| `packages/auxiliary` | Auxiliary utilities、UI、demo | Core upstream dependency |
+| kit-core | Pure Kotlin/JVM ETA、map、motion、navigation、schedule、catalog logic | Network I/O、credentials、Android／Compose／map-SDK types |
+| kit-compose | Optional reusable Compose presentation | Product screens、provider clients、authentication、location tracking |
 
 ### Allowed imports
 
 ```text
-01 → 02
-03 → 02
-04 → 02
-other → 02
-demo → 01, 02, 03, 04
+bus-eta-engine → data-fetcher-provider-layer
+smart-transit-search-keyboard → data-fetcher-provider-layer
+transit-navigation → data-fetcher-provider-layer
+auxiliary utilities → data-fetcher-provider-layer
+demo-hub → all four core packages
+kit-compose → kit-core
 ```
 
 ### Forbidden imports
 
 ```text
-01 → 03
-01 → 04
-02 → 01 / 03 / 04
-other → core reverse dependency from core
+bus-eta-engine → search / navigation
+data-fetcher-provider-layer → bus-eta-engine / search / navigation
+auxiliary utilities → core reverse dependency from core
+kit-core → kit-compose
+kit-compose → network / provider / Android app shell
 ```
 
 ### Adding a module
@@ -44,6 +48,6 @@ other → core reverse dependency from core
 
 ## 🇬🇧 English
 
-Each module has one responsibility and one public boundary. Core modules depend only on the provider layer, while the demo may compose all four cores.
+Each module has one responsibility and one public boundary. Core TypeScript modules depend only on the provider layer, while the demo may compose all four cores. `kit-core` remains pure Kotlin/JVM, and `kit-compose` is an optional downstream presentation layer. Private app shells, transports, credentials, operational data, and commercial flows remain outside both public trees.
 
 Before adding a module, define its responsibility, decide whether it needs the provider contract, add deterministic tests and fixtures, provide bilingual documentation, and register it in the root verification flow.

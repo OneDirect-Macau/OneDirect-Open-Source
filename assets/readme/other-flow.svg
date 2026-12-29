@@ -9,7 +9,7 @@
   <g font-family="Segoe UI, PingFang TC, sans-serif" font-size="18" font-weight="700" fill="#17231F">
     <rect x="52" y="120" width="276" height="130" rx="16" fill="#F3EEE8"/>
     <text x="74" y="162">Core Packages</text>
-    <text x="74" y="194" font-size="14" font-weight="500" fill="#6A6059">01 · 02 · 03 · 04</text>
+    <text x="74" y="194" font-size="14" font-weight="500" fill="#6A6059">ETA · SEARCH · NAVIGATION</text>
     <rect x="424" y="120" width="276" height="130" rx="16" fill="#F3EEE8"/>
     <text x="446" y="162">Auxiliary Packages</text>
     <text x="446" y="194" font-size="14" font-weight="500" fill="#6A6059">geofencing · map UI</text>

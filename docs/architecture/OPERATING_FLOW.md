@@ -3,7 +3,7 @@
 <p align="right">
   <a href="../README.md">Docs Index</a> ·
   <a href="../../README.md">Project Home</a> ·
-  <a href="../../other-modules/demo-hub/#how-it-works">Animated Demo</a>
+  <a href="../../packages/auxiliary/demo-hub/#how-it-works">Animated Demo</a>
 </p>
 
 <p align="center">
@@ -17,8 +17,8 @@
 Demo Hub 第一頁提供自動播放的系統導覽，依次展示：
 
 1. Host 發出單一 typed request。
-2. `02` provider layer 處理 contract、cache、retry 及 fallback。
-3. `01`、`03`、`04` 三個獨立引擎轉換資料。
+2. `data-fetcher-provider-layer` 處理 contract、cache、retry 及 fallback。
+3. `bus-eta-engine`、`smart-transit-search-keyboard`、`transit-navigation` 三個獨立引擎轉換資料。
 4. Typed output 回到 Host UI。
 
 可以暫停、前後切換。系統啟用 reduced motion 時會預設暫停。
@@ -27,10 +27,10 @@ Demo Hub 第一頁提供自動播放的系統導覽，依次展示：
 
 ```mermaid
 flowchart LR
-    H["Host UI / API / CLI"] --> P["02 Data Provider"]
-    P --> E["01 Bus ETA"]
-    P --> S["03 Smart Search"]
-    P --> N["04 Transit Navigation"]
+    H["Host UI / API / CLI"] --> P["Data Provider Layer"]
+    P --> E["Bus ETA Engine"]
+    P --> S["Smart Transit Search"]
+    P --> N["Transit Navigation"]
     E --> O["Typed Outputs"]
     S --> O
     N --> O
@@ -41,7 +41,7 @@ flowchart LR
 
 1. Host 只依賴 `DataProvider` contract。
 2. Provider wrapper 可加入 TTL cache、retry 及 fallback。
-3. `02` 將不同來源整理成同一套 typed transit data。
+3. `data-fetcher-provider-layer` 將不同來源整理成同一套 typed transit data。
 4. 各引擎只接收自己需要的 data，不處理 vendor authentication。
 5. 引擎以 deterministic sorting 及固定 clock 完成運算。
 6. Package 回傳公開 output contracts。
@@ -51,14 +51,14 @@ flowchart LR
 
 | Package | Input | Processing | Output |
 | --- | --- | --- | --- |
-| `01 Bus ETA` | Route direction + live vehicle observations | Direction match、stop normalization、distance／speed ETA | `StopArrivalEstimate[]`、`EtaState` |
-| `02 Provider` | Host-owned source or fictional fixtures | Contract validation、cache、retry、fallback | Typed transit data |
-| `03 Smart Search` | Routes、stops、LRT lines／stations + query | Normalize、score、rank、completion | `SearchResult[]`、`KeyboardState` |
-| `04 Navigation` | Transit network + origin／destination | Direct／one-transfer candidates、walking／waiting／ride time | `JourneyOption[]`、`JourneyLeg[]` |
+| `bus-eta-engine` | Route direction + live vehicle observations | Direction match、stop normalization、distance／speed ETA | `StopArrivalEstimate[]`、`EtaState` |
+| `data-fetcher-provider-layer` | Host-owned source or fictional fixtures | Contract validation、cache、retry、fallback | Typed transit data |
+| `smart-transit-search-keyboard` | Routes、stops、LRT lines／stations + query | Normalize、score、rank、completion | `SearchResult[]`、`KeyboardState` |
+| `transit-navigation` | Transit network + origin／destination | Direct／one-transfer candidates、walking／waiting／ride time | `JourneyOption[]`、`JourneyLeg[]` |
 
 ### ETA estimate
 
-`01` 以 live vehicle 所在路段、下一站、車速及 route stop 座標估算到站時間：
+`bus-eta-engine` 以 live vehicle 所在路段、下一站、車速及 route stop 座標估算到站時間：
 
 ```text
 target stop distance
@@ -71,11 +71,11 @@ Direction 或 station sequence 對不上時，不會假裝成功；關聯 ETA �
 
 ### Search behavior
 
-`03` 先正規化 query，再按 exact ID、ID prefix、ID contains、name contains 分層評分。相同分數使用 stable deterministic order。Virtual keyboard 只啟用仍可形成有效 candidate 的按鍵。
+`smart-transit-search-keyboard` 先正規化 query，再按 exact ID、ID prefix、ID contains、name contains 分層評分。相同分數使用 stable deterministic order。Virtual keyboard 只啟用仍可形成有效 candidate 的按鍵。
 
 ### Journey planning
 
-`04` 建立 bus／LRT service network，再搜尋 direct 及最多一次 transfer：
+`transit-navigation` 建立 bus／LRT service network，再搜尋 direct 及最多一次 transfer：
 
 | 參數 | Default |
 | --- | ---: |
@@ -100,7 +100,7 @@ Travel time 使用 Haversine、澳門 urban detour、BPR congestion、signal／t
 
 - Default provider TTL：`30,000 ms`。
 - Retry default：最多 3 次，base delay `100 ms`。
-- Provider failure 留在 `02`；fallback 不可泄漏 vendor details。
+- Provider failure 留在 `data-fetcher-provider-layer`；fallback 不可泄漏 vendor details。
 - Parser failure 是 typed domain error。
 - ETA direction mismatch 回傳安全失敗，不顯示錯誤路線倒數。
 - Navigation 找不到可達站點時回傳空陣列。

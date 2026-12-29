@@ -5,13 +5,13 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "02-data-fetcher-provider-layer",
-    "01-bus-eta-engine",
-    "03-smart-transit-search-keyboard",
-    "04-transit-navigation",
-    "other-modules/geofencing-engine",
-    "other-modules/map-viewport-ui",
-    "other-modules/demo-hub"
+    "packages/core/data-fetcher-provider-layer",
+    "packages/core/bus-eta-engine",
+    "packages/core/smart-transit-search-keyboard",
+    "packages/core/transit-navigation",
+    "packages/auxiliary/geofencing-engine",
+    "packages/auxiliary/map-viewport-ui",
+    "packages/auxiliary/demo-hub"
   ],
   "scripts": {
     "build": "node scripts/verify.mjs --build-only",

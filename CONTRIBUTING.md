@@ -45,7 +45,7 @@ test(search): cover invalid keypad keys
 - TypeScript strict mode。
 - 優先使用 pure functions。
 - Untrusted input 類型為 `unknown`。
-- 對外 contracts 放在 `02-data-fetcher-provider-layer`。
+- 對外 contracts 放在 `packages/core/data-fetcher-provider-layer`。
 - 不讓 vendor response 進入 UI 或 core algorithms。
 - 不新增無測試的行為變更。
 
@@ -130,7 +130,7 @@ test(search): cover invalid keypad keys
 - TypeScript strict mode.
 - Prefer pure functions.
 - Treat untrusted data as `unknown`.
-- Keep shared contracts in `02-data-fetcher-provider-layer`.
+- Keep shared contracts in `packages/core/data-fetcher-provider-layer`.
 - Keep vendor responses outside UI and core algorithms.
 - Every behavior change needs a test.
 

@@ -23,11 +23,11 @@ Host backend or MockDataProvider
 ### Dependency direction
 
 ```text
-02-provider
+packages/core/data-fetcher-provider-layer
    ↑
-   ├── 01-eta
-   ├── 03-search
-   └── 04-navigation
+   ├── packages/core/bus-eta-engine
+   ├── packages/core/smart-transit-search-keyboard
+   └── packages/core/transit-navigation
 ```
 
 ### Data flow

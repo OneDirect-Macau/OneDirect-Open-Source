@@ -14,6 +14,8 @@
 | `npm run build` | All builds |
 | `npm run sanitize` | Security scan |
 | `npm run verify` | Full gate |
+| `./gradlew :kit-core:test` | Kotlin core tests |
+| `./gradlew :kit-compose:testDebugUnitTest` | Compose module tests |
 
 ### Test matrix
 
@@ -25,6 +27,12 @@
 | Navigation | Direct、transfer、Haversine／BPR／EWMA、LRT headway、transfer protection、ranking、unreachable、geometry |
 | Geofencing | Distance、invalid coordinate、radius |
 | Map | Projection、clustering、theme |
+| Kotlin ETA kit | Freshness boundaries、arrival stages、holds、polling delay／restart、request batching |
+| Kotlin geo／navigation kit | Haversine、urban detour、BPR、EWMA、walking、LRT ride、transfer protection、score breakdown、journey timing |
+| Kotlin map kit | Layer visibility、direction stop matching、geometry projection／split、viewport padding／fit、cluster caps |
+| Kotlin motion kit | Route projection、forward-only smoothing、outlier rejection、checkpoint expiry／delay、timetable train motion |
+| Kotlin schedule kit | Cross-midnight services、grace window、deduplication、invalid rows、bounded output |
+| Settings spec | Hierarchy、component rhythm、theme、accessibility、public boundary |
 
 ### Fixture rules
 
@@ -35,6 +43,6 @@
 
 ## 🇬🇧 English
 
-Use `npm run verify` as the full quality gate. It runs sanitization, workspace builds, and all unit tests.
+Use `npm run verify` as the TypeScript quality gate. It runs sanitization, workspace builds, and all workspace unit tests. Run the Gradle tasks separately for the Kotlin kit (`:kit-core:test` and `:kit-compose:testDebugUnitTest`); JDK 17+ is required, and the Compose module also needs an Android SDK. The Kotlin core suite covers ETA freshness and arrival holds, polling batches, geospatial distance, routing maths, route projection and splitting, vehicle checkpoint policy, timetable motion, and cross-midnight schedule expansion.
 
-Tests cover ETA boundaries, provider caching and fallback, search normalization, navigation direct and transfer journeys, geofencing, and map helpers. Fixtures remain fictional and deterministic.
+TypeScript tests cover ETA boundaries, provider caching and fallback, search normalization, navigation direct and transfer journeys, geofencing, map helpers, direction-aware route display, unimpeded viewport geometry, continuity-aware route projection, and forward-only vehicle motion. Fixtures remain fictional and deterministic.
